@@ -14,7 +14,7 @@ Runs one round of rows 2a–2d of `ai/flow-sls.md`, following `ai/running.md`. R
 
 ## Rows
 1. **2a** — dispatch `snowballer`. Inputs: `sls/1-protocol/criteria.md`, the SQ files, `0-start/seeds.md` if present. Outputs: `search-string.md`, `R0.md`.
-   **2c** — dispatch `snowballer`, one per direction in parallel. Inputs: the last round files, `criteria.md`. Outputs: `R{k}-backward.md`, `R{k}-forward.md`.
+   **2c** — dispatch `snowballer`, one per direction in parallel. If the last round included more than 20 papers, ask me first how to batch them (*Large batches* in `ai/running.md`): a round may be run over its papers in batches, each batch its own pair of files (`R{k}-backward.md`, then `R{k}-backward-2.md`…), and the round is complete when every paper of the last round was examined. Inputs: the last round files, `criteria.md`. Outputs: `R{k}-backward.md`, `R{k}-forward.md`.
 2. **2b / 2d** — gate. I decide each candidate; included papers get the next free P IDs, in order, written in the round file's *P ID* column and *Newly included* section.
 
 Done when the round's gate is done.
