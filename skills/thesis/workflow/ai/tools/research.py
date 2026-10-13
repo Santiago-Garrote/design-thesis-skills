@@ -161,8 +161,8 @@ def changed_at(path: Path) -> float:
 
 def check_complete(docs, errors):
     for d in docs:
-        if d.status == "retired":
-            continue
+        if d.status in ("retired", "rejected"):
+            continue  # kept as they were decided; later templates do not apply to them
         tpl = template_for(d.rel)
         if tpl is None:
             errors.append(f"{d.rel}: no template matches this file name (ai/template/README.md)")

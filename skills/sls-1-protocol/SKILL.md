@@ -23,7 +23,7 @@ The protocol is frozen. Ask me what changes and why, write `sls/1-protocol/chang
 Adopt *How much each question needs* (`research/sls/1-protocol/step.md`) in a review that started without it. A protocol change, so in this order:
 1. **Change record.** Write `sls/1-protocol/changes/{date}-need-driven-depth.md` from its template, from my words: depth follows each question's needs, with the departure from reading every included paper stated. Record it as a gate.
 2. **Rules per question.** Dispatch `protocol-critic` in *need* mode. Inputs: every live `SQ*.md`, `criteria.md`, the round files. Outputs: the SQ files, with *Kind*, *Unit*, *Enough when* and *Reading order* added and nothing else changed. Gate 1c for them: census or kinds as its own card where it applies, with an estimate of the papers to read under each.
-3. **Links.** Dispatch `reader` in *link* mode for every accepted record with no *Serves* section (*Large batches* in `ai/running.md`): it adds *Serves* from the record and the paper, changing nothing else. Gate 3c for them.
+3. **Links.** Dispatch `reader` in *link* mode for every record with no *Serves* section that is not rejected (accepted ones, and any still waiting at 3c) (*Large batches* in `ai/running.md`): it adds *Serves* from the record and the paper, changing nothing else. Gate 3c for them.
 4. **Coverage.** Run `../sls-4-synthesis/SKILL.md`: its 4a writes every `SQ{n}.coverage.md` from the records so far.
 5. Report, in plain words, how many papers each question has read, needs next, and defers, and the total against the papers included.
 
