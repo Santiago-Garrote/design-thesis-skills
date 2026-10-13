@@ -27,8 +27,11 @@ Bring the project's workflow files up to this skill's version.
    - **Take the skill's**: my changes are dropped (git history keeps them). Say what I would lose, in plain words.
    - **Keep mine**: the skill's improvements to this file are not applied.
    - **Merge**: you write a version with both changes and show it to me before saving.
-3. Write what moves to this thesis's files, run `bash setup.sh --upgrade --take <file> … <project root>` with the files to take, then write the merged files. If `project-tools.nix` is new, `git add` it: the environment only sees files git tracks. Run `just check`, then commit: `upgrade the workflow files`.
-4. If agents (`.claude/agents/`) or hooks (`.claude/settings.json`) changed, they load only in a new session: tell me to restart Claude Code.
+3. **What earlier upgrades dropped.** For each earlier commit named `upgrade the workflow files` (`git log --grep`), look at what it removed from workflow files (`git diff <commit>^ <commit>`) that the skill's current version does not contain: my own tools in `flake.nix`, recipes in `justfile`, rules or notes about this thesis in the method docs. Summarise each in plain words and ask, with a decision card, whether to move it to this thesis's files (as in step 2) or let it go.
+4. **Old copies of the skills.** If the project has its own copies of this skill's siblings in `.claude/skills/` (from before the skills were installed per user), they may be run instead of the installed ones. Show how each differs from the installed version, in plain words; anything specific to this thesis goes to *Rules for this thesis*; then ask to remove the copies (`git rm -r`).
+5. **Rules the skill now covers.** For each rule in *Rules for this thesis*, check whether the skill's new version does the same by default. If it does, say so and ask whether to remove it from the project's rules.
+6. Write what moves to this thesis's files, run `bash setup.sh --upgrade --take <file> … <project root>` with the files to take, then write the merged files. If `project-tools.nix` or `project.just` is new, `git add` it: the environment only sees files git tracks. Run `just check`, then commit: `upgrade the workflow files`.
+7. If agents (`.claude/agents/`), hooks (`.claude/settings.json`), skills or the environment changed, they load only in a new session: tell me to restart Claude Code, from a terminal in the thesis folder after `direnv allow`.
 
 ## No argument: run the thesis
 1. **Setup.** If the project has no `ai/` folder, it is a new thesis:
