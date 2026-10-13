@@ -1,0 +1,6 @@
+.*
+!.gitkeep
+!.gitignore
+!.claude/
+.claude/settings.local.json
+research/papers/*.pdf
