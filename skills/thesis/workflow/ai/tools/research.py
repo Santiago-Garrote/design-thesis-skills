@@ -297,9 +297,44 @@ def stop_rule(docs) -> str:
     return f"round {k} included no new papers: stop rule met"
 
 
+def check_spec(errors):
+    """ai/spec/flow.toml and the flow tables state the same rows, run by the same agent, writing the same files."""
+    import tomllib
+    spec_path = ROOT / "ai" / "spec" / "flow.toml"
+    if not spec_path.is_file():
+        return
+    with open(spec_path, "rb") as f:
+        rows = {r["id"]: r for r in tomllib.load(f).get("row", [])}
+    table = {}
+    for name in ("kickstart.md", "flow-sls.md", "flow-dsrm.md"):
+        path = ROOT / "ai" / name
+        for line in path.read_text(encoding="utf-8").splitlines() if path.is_file() else []:
+            cells = [c.strip() for c in line.strip().strip("|").split("|")]
+            m = re.fullmatch(r"\**(\d+[a-z]?)\**", cells[0]) if len(cells) >= 5 else None
+            if m:
+                table[m.group(1)] = (cells[1], line, name)
+    for rid, (who, line, name) in table.items():
+        row = rows.get(rid)
+        if row is None:
+            errors.append(f"ai/{name}: row {rid} is not in ai/spec/flow.toml")
+            continue
+        named = re.findall(r"`([\w-]+)`", who)
+        stated = named[0] if named else ("me" if who.lower().startswith("me") else who)
+        if stated != row["who"] and not (row["who"] == "check" and "check" in who):
+            errors.append(f"row {rid}: ai/{name} says it is run by {who}, ai/spec/flow.toml by {row['who']}")
+        for out in row.get("outputs", []):
+            shown = out.rsplit("/**", 1)[0] + "/" if out.endswith("/**") else out.rsplit("/", 1)[-1]
+            if shown not in line:
+                errors.append(f"row {rid}: output {out} of ai/spec/flow.toml is not in its row of ai/{name}")
+    for rid in rows:
+        if re.fullmatch(r"\d+[a-z]?", rid) and rid not in table:
+            errors.append(f"ai/spec/flow.toml: row {rid} is in no flow table")
+
+
 def check(_args):
     docs = produced_docs()
     errors = []
+    check_spec(errors)
     check_status(docs, errors)
     check_complete(docs, errors)
     check_decisions(docs, errors)

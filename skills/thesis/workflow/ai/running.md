@@ -10,6 +10,9 @@ Every session must be logged (`ai/ai-log.md`). The session start hook adds a lin
 
 > The AI log is not running, so nothing done in this session would be recorded. Usually this means Claude Code was started outside the thesis environment. To fix it: close Claude Code, open a terminal in the thesis folder, run `direnv allow` (only needed once), check that `python3 --version` prints a version, then start Claude Code again from that same terminal.
 
+## The guard
+A hook refuses tool calls that break the workflow rules, before they run, and undoes shell commands that broke one after they ran (`ai/spec/README.md`). A refusal is a rule, not an obstacle: follow its reason (record the decision first, use the Write tool, ask me for the file as an input), or tell me why the rule seems wrong here. Never work around it.
+
 ## Where to start
 Before running anything, read the step's existing files in `research/` and find the first row not done:
 - An agent row is done when all its output files exist.

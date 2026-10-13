@@ -19,7 +19,7 @@ Rows run by the `dsrm` skill (`skills.md`), after the SLS (`flow-sls.md`). Paths
 | 8c | `builder` | Accepted `DEC*.md`, current layer | `artifact/L{n}/…`, `dsrm/3-design/L{n}.md` (what was built, version, check results) | — |
 | 8d | Me | 8c files | Status set; I can explain the layer | **Layer accepted** |
 | **DSRM 4 Demonstration** · `dsrm-4-demonstration` | | | | |
-| 9a | `demonstrator` | `dsrm/3-design/L{n}.md`, accepted `O*.md` | `dsrm/4-demonstration/D{n}.md` (instance, layer, activity, objectives fed) | — |
+| 9a | `demonstrator` | `dsrm/3-design/L{n}.md`, accepted `O*.md` | `dsrm/4-demonstration/D{n}.md` (instance, layer, activity, objectives fed); in the *record* variant also `D{n}-run{k}.md` | — |
 | 9b | Me | `D{n}.md` | Status set | **Plan** |
 | 9c | `demonstrator` | Accepted `D{n}.md`, `artifact/L{n}/` | `dsrm/4-demonstration/D{n}-run{k}.md` | — |
 | 9d | Me | `D{n}-run{k}.md` | Status set | **Solved?** |

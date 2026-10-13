@@ -4,6 +4,7 @@ Two `just` recipes, both running `ai/tools/research.py` (a third, `just status`,
 
 ## `just check`
 Runs after every gate. Fails if any of these is broken:
+- **Spec:** `ai/spec/flow.toml` and the flow tables state the same rows, run by the same agent, writing the same files (`spec/README.md`).
 - **Status:** every file's `status` is one of the six in `files.md`.
 - **Traceability:** the linking sections name IDs that exist and are not retired or rejected: O *Traces to* → RQ, H *Tested by* → RQ, D *Feeds* → O and *Artifact layer* → L, E *Question* → RQ, *Objective* → O and *Demonstrations used* → D runs, L *Decisions implemented* → DEC.
 - **ID rule:** compared with the last commit, no file with an ID was removed and no ID changed; it was retired instead (`research/dsrm/README.md`).

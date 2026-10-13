@@ -2,6 +2,8 @@
 
 Claude Code skills that guide a **design science thesis**: a systematic literature study, then the design, demonstration and evaluation of an artifact, then the writing. The AI does the work (searching, reading, drafting, building, measuring); you make every decision, at checkpoints called *gates*. Every AI action is logged, so the thesis can show exactly how AI was used.
 
+The rules are enforced, not only asked for: a hook checks every action of the AI against the workflow spec, refuses the ones that would break it (a helper accepting its own work, a status set without a recorded decision, an edit to a frozen file), and undoes shell commands that broke one.
+
 Made to be usable without a software background: decisions are asked in plain words, every step explains itself, and `/thesis status` says where you are and what is left.
 
 ## What it follows

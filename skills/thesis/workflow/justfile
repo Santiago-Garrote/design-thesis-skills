@@ -48,3 +48,7 @@ commit message:
 # Assemble the accepted final sections into build/thesis.docx and build/thesis.pdf (ai/export.md)
 export:
     python3 ai/tools/research.py export
+
+# Run the guard hook's built-in tests (ai/spec/README.md)
+guard-test:
+    python3 ai/tools/guard.py --test

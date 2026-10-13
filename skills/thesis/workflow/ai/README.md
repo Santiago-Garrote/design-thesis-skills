@@ -6,6 +6,7 @@ How AI skills and agents run the steps of `research/sls/` and `research/dsrm/`. 
 - **AI does the labour:** searching, drafting, building, measuring, writing prose.
 - **I make the decisions:** every gate in the flow. Each one is a decision, not a piece of work.
 - **Test:** I can defend every output at the defense with no AI in the room.
+- **The rules are enforced:** a hook refuses, before it runs, any tool call that breaks them, and undoes any shell command that broke one (`spec/README.md`).
 - **Everything is logged:** every action the AI takes, not only the decisions (`ai-log.md`). The thesis Method chapter states how AI was used.
 
 ## Files
@@ -29,6 +30,7 @@ How AI skills and agents run the steps of `research/sls/` and `research/dsrm/`. 
 | `status.md` | What `/thesis status` reports |
 | `export.md` | How the thesis becomes one document, and why the research files stay the source |
 | `template/` | The template of every file the flow produces |
+| `spec/` | The workflow as data, and the rules the guard hook enforces (`spec/README.md`) |
 
 ## Order
 Step 0 (`kickstart.md`) → `flow-sls.md` → `flow-dsrm.md`, in the order of the entry point's route (`entry-points.md`).

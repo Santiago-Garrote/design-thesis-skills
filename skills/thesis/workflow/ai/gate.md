@@ -10,12 +10,12 @@ How a skill runs a gate row. The decision is mine; the skill prepares it, record
    - **Unflagged files** may be offered together in one *multiSelect* question ("accept these"); any I leave unselected get their own question.
    - **Recommend** one option when the reviews support it, marked "(Recommended)" and listed first.
 3. **Wait** for my decision on each file: accept, change, or reject. My decision is the only input to the next step; a file I have not decided on stays `proposed`.
-4. **Apply.**
+4. **Record.** One decision file per decided file, from `ai/template/ai-log/decision.md`, saved as `research/ai-log/decisions/{date}-{row}-{id}.md`, with `decision:` set to what I chose. *What I changed and why* holds my words. *Raw log entries* holds the session ID given at session start and the time span from the row's first dispatch to this gate (`ai/ai-log.md`). The decision is recorded before it is applied: the guard refuses a decided status on a file with no decision file (`ai/spec/README.md`).
+5. **Apply.**
    - Accept: `status: accepted`.
    - Change: apply exactly the edits of the option I chose, or the edits I gave, then `status: changed`.
    - Reject: `status: rejected`.
    - Gates that assign values in a table (P IDs in 2b and 2d) write those values too.
-5. **Record.** One decision file per decided file, from `ai/template/ai-log/decision.md`, saved as `research/ai-log/decisions/{date}-{row}-{id}.md`. *What I changed and why* holds my words. *Raw log entries* holds the session ID given at session start and the time span from the row's first dispatch to this gate (`ai/ai-log.md`).
 6. **Check.** Run `just check`.
 7. **Commit.** `git add -A && git commit -m "gate {row}: {what was decided, in a few plain words}"`. The commit is the gate's undo point and the history `/thesis status` reads (`ai/status.md`). If `just check` failed, commit anyway and name the problems in the message: the decisions are mine and stand; the problems become open issues.
 

@@ -25,8 +25,11 @@ From the step skill that dispatched you:
 A short report to the skill:
 - Each file written, with one line on what it holds.
 - Open issues: fields you could not fill, sources you could not reach, decisions you found that are mine to make.
-- Each decision that is mine, as a decision card (`ai/gate.md`, *Decision card*), in two parts:
-  - **Plain:** the situation, why it matters to the thesis, and two to four options, each with a short label and what choosing it means. Written for someone who has never opened the research files: follow *Talking to me* in `ai/gate.md`.
+- Each decision that is mine, as a decision card (`ai/gate.md`, *Decision card*): one ```json block per decision, following `ai/spec/decision-card.schema.json`. It has two parts:
+  - **Plain:** the situation, why it matters to the thesis, the question, and two to four options, each with a short label and what choosing it means. Written for someone who has never opened the research files: follow *Talking to me* in `ai/gate.md`.
   - **Edits:** for each option, the exact edits it makes, file by file.
 
   Mark the option you recommend, and why. The gate asks me with the plain part and applies the edits of the option I choose.
+
+## The guard
+A hook checks every tool call against these rules (`ai/spec/README.md`). If it refuses one, its reason says what rule the call broke: do the work the way the reason says, or report it as an open issue. Never look for another way to make the same change.
