@@ -16,8 +16,8 @@ Made to be usable without a software background: decisions are asked in plain wo
 
 ## Install
 ```bash
-git clone https://github.com/<owner>/<repo>.git
-cd <repo>
+git clone https://github.com/Santiago-Garrote/design-thesis-skills.git
+cd design-thesis-skills
 ./install.sh
 ```
 `install.sh` links each skill into `~/.claude/skills/` (any folder already there with the same name is backed up first). Restart Claude Code afterwards.
@@ -45,3 +45,6 @@ The skills update in place. Each thesis project keeps its own copy of the workfl
 - `skills/sls*/`, `skills/dsrm*/`: one skill per part and per step.
 
 Uninstall with `./install.sh --uninstall`.
+
+## License
+MIT (`LICENSE`).
