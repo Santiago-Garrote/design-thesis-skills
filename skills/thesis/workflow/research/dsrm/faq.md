@@ -10,7 +10,7 @@
 - It is *nominally* sequential: you may enter at a later activity, and you may iterate back [8]. It is never a free-for-all.
 
 **Which entry point am I using?**
-- The one fixed by step 0 (`../0-start/`, `../../ai/entry-points.md`). Problem-centred: the research starts from an observed problem [8], in `../0-start/observation.md`.
+- The one fixed by step 0 (`../0-start/`): the required file there names it. How to choose one, and what each means for the thesis: `../../ai/entry-points.md` [8].
 
 **Where is the iteration?**
 - On Peffers' iteration arcs: from Evaluation or Communication back to Objectives or Design [8].

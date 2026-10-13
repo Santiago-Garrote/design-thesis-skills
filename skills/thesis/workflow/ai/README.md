@@ -11,6 +11,9 @@ How AI skills and agents run the steps of `research/sls/` and `research/dsrm/`. 
 ## Files
 | File | Answers |
 |---|---|
+| `glossary.md` | What the method's terms mean, in plain words |
+| `project.md` | This project's settings: its profile and the university's AI policy |
+| `profiles/` | What changes from one field of study to another |
 | `skills.md` | Which skills exist and how they call each other |
 | `agents.md` | Which agents exist and what each one does |
 | `running.md` | How a skill runs a row: where to start, agent rows, rows by me, loops |
@@ -23,7 +26,9 @@ How AI skills and agents run the steps of `research/sls/` and `research/dsrm/`. 
 | `flow-dsrm.md` | Rows 6a–11e: same, for DSRM |
 | `ai-log.md` | How everything the AI does is recorded |
 | `checks.md` | What `just check` and `just views` do |
+| `status.md` | What `/thesis status` reports |
+| `export.md` | How the thesis becomes one document, and why the research files stay the source |
 | `template/` | The template of every file the flow produces |
 
-## Order (problem-centred route)
-Step 0 (`kickstart.md`) → `flow-sls.md` → `flow-dsrm.md`.
+## Order
+Step 0 (`kickstart.md`) → `flow-sls.md` → `flow-dsrm.md`, in the order of the entry point's route (`entry-points.md`).

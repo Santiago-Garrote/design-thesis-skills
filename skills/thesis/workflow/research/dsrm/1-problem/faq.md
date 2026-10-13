@@ -1,7 +1,7 @@
 # FAQ
 
 **My observation is not a question. How do I turn it into one?**
-- Write it as a gap: "X is true in area A, but not in area B."
+- Write it in one of the shapes in `../../../ai/kickstart.md`, *Shapes of an observation*: a problem seen in practice, future work from a paper, or a gap of application, neglect or confusion, or a challenged assumption.
 - Split it into two kinds of question [1]:
   - one **design problem** (build something);
   - several **knowledge questions** (learn something), generated from Shaw's types [2].

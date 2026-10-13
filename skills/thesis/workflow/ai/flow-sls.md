@@ -9,12 +9,12 @@ Rows run by the `sls` skill (`skills.md`), after step 0 (`kickstart.md`). Paths 
 | 1b | `skeptic` | `0-start/*.md`, `sls/1-protocol/SQ*.md` | `sls/1-protocol/SQ{n}.md` (counter-evidence SQs), `protocol.skeptic.md` | — |
 | 1c | Me | 1a + 1b files | Status of each set | **Protocol frozen.** Later changes: `sls/1-protocol/changes/{date}-{slug}.md` |
 | **SLS 2 Search** · `sls-2-search` | | | | |
-| 2a | `snowballer` | `sls/1-protocol/criteria.md`, `0-start/seeds.md` | `sls/2-search/search-string.md`, `R0.md` (candidates, each with its I/X criterion) | — |
+| 2a | `snowballer` | `sls/1-protocol/criteria.md`, `sls/1-protocol/SQ*.md`, `0-start/seeds.md` | `sls/2-search/search-string.md`, `R0.md` (candidates, each with its I/X criterion) | — |
 | 2b | Me | `sls/2-search/R0.md` | P IDs assigned in `R0.md` | **Include/exclude** |
 | 2c | `snowballer` | `sls/2-search/R{k-1}*.md`, `sls/1-protocol/criteria.md` | `sls/2-search/R{k}-backward.md`, `R{k}-forward.md` | — |
 | 2d | Me | 2c files | P IDs assigned | **Include/exclude** |
 | **SLS 3 Reading** · `sls-3-reading` (for each new P) | | | | |
-| 3a | `reader` | `papers/P{n}.pdf` (else the paper online), `sls/1-protocol/quality.md`, `extraction-form.md`, accepted `sls/4-synthesis/C*.md` once any exist | `sls/3-reading/P{n}.md`, `papers/P{n}.pdf` if downloaded | — |
+| 3a | `reader` | `papers/P{n}.pdf` (else the paper online), `sls/1-protocol/quality.md`, `extraction-form.md`, `criteria.md`, `SQ*.md`, accepted `sls/4-synthesis/C*.md` once any exist | `sls/3-reading/P{n}.md`, `papers/P{n}.pdf` if downloaded | — |
 | 3b | `citation-checker` | `sls/3-reading/P{n}.md`, the paper | `sls/3-reading/P{n}.citations.md` | — |
 | 3c | Me | 3a + 3b files | Status set; key papers read in full; PDFs published with `just papers-push` | **Record accepted** |
 | **SLS 4 Synthesis** · `sls-4-synthesis` | | | | |

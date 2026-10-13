@@ -1,24 +1,52 @@
 ---
 name: thesis
-description: Run the whole thesis workflow from its entry point, through the SLS and DSRM skills. In an empty project, set it up and ask for step 0 first.
+description: Run a design science thesis (a literature study, then design, demonstration and evaluation of an artifact) from its entry point, through the SLS and DSRM skills; or, with an argument, report where the thesis stands, build a field profile, upgrade the project's workflow files, or export the thesis document. In an empty project, set it up first.
 disable-model-invocation: true
+argument-hint: "[status | profile | upgrade | export]"
 ---
 # Thesis
 
-The top facade (`ai/skills.md`). Runs the SLS and the DSRM in the order the entry point needs. It works for any thesis: the skills are user-level, and each thesis project holds its own copy of the workflow rules (`ai/`) and its own research (`research/`).
+The top facade (`ai/skills.md`). It is for design science theses: the thesis designs an artifact and evaluates it, after a systematic literature study. It works for any such thesis, in any field (`ai/profiles/`): the skills are user-level, and each thesis project holds its own copy of the workflow rules (`ai/`) and its own research (`research/`). Everything it says to me follows *Talking to me* in `ai/gate.md`: plain words, no bare IDs or codes, method terms explained the first time.
 
 Sibling skills are read from this skill's base directory: `../<name>/SKILL.md`.
 
-1. **Setup.** If the project has no `ai/` folder, it is a new thesis. Run `bash setup.sh` from this skill's base directory, with the project root as the working directory: it copies `workflow/` (the workflow rules in `ai/`, the agents, the hooks, the `research/` method docs, the dev environment) into the project. Report what it printed. The agents and hooks it copied only load in a new session, so a session that ran setup goes no further than step 4.
-2. **Entry point.** Read it from step 0: once `research/0-start/` is frozen, its files fix the entry point (`ai/entry-points.md`, *Step 0*), so an accepted `0-start/observation.md` means problem-centred initiation. Only while step 0 is not frozen, ask me which of the four applies, with the AskUserQuestion tool.
-3. **Route.** Problem-centred initiation has its rows defined (`ai/kickstart.md`, `ai/flow-sls.md`, `ai/flow-dsrm.md`): go to step 4. The other three entry points have a route in `ai/entry-points.md` but no rows yet: tell me so and stop.
-4. **Step 0.** If `research/0-start/observation.md` does not exist, step 0 is mine to complete before anything else (`ai/kickstart.md`). Ask me for it as a row by me (`ai/running.md`, *Rows by me*):
-   - Show me the three templates in `ai/template/0-start/`: `observation.md` is required, `seeds.md` and `notes.md` are optional.
+## With `status`
+Follow `ai/status.md`. Change nothing.
+
+## With `profile`
+Build or change the project's profile, following `ai/profiles/README.md`, *Building one*.
+
+## With `export`
+Follow `ai/export.md`: run `just export`, then tell me in plain words what was exported, which references to check, and where the files are. Remind me that the exported files are a copy: edits to the text go through the final section files.
+
+## With `upgrade`
+Bring the project's workflow files up to this skill's version.
+1. Run `bash setup.sh --upgrade --dry-run <project root>` from this skill's base directory. Tell me, in plain words, what would be updated, added, kept and in conflict.
+2. For each conflict (a file changed both in the project and in the skill), show me what each side changed (`git diff --no-index <project file> <skill file>`, summarised in plain words) and ask, with a decision card: keep mine; take the skill's; or merge (you write a version with both changes and show it to me before saving).
+3. Run `bash setup.sh --upgrade --take <file> … <project root>` with the files I chose to take, then write the merged files. Run `just check`, then commit: `upgrade the workflow files`.
+4. If agents (`.claude/agents/`) or hooks (`.claude/settings.json`) changed, they load only in a new session: tell me to restart Claude Code.
+
+## No argument: run the thesis
+1. **Setup.** If the project has no `ai/` folder, it is a new thesis:
+   1. Run `bash setup.sh <project root>` from this skill's base directory: it copies the workflow (rules, agents, hooks, method docs, environment) into the project and starts its git history.
+   2. **Profile.** Show me the profiles in `ai/profiles/`, each with its *For* line, and ask which fits my field, with a decision card; or offer to build one (`ai/profiles/README.md`). Write `ai/project.md` from `ai/template/project.md`, asking me for the title ("untitled" is fine for now) and my name; the citation style and university template can stay at their defaults until export.
+   3. **AI policy.** Ask whether I have checked what my university or programme allows when using AI for a thesis. Record my answer in `ai/project.md`. If I have not checked, say it is worth doing before writing chapters, and go on.
+   4. **Git identity.** If `git config user.name` is empty in the project, ask for the name and email to sign this thesis's history with, and set them with `git config` (in the project only). Every gate saves a commit, so the history is my undo and my record.
+   5. Commit: `set up the thesis workflow`.
+   6. **Restart, once.** The AI log hooks and the agents only load when Claude Code starts. Tell me, step by step: close Claude Code; open a terminal in the thesis folder; run `direnv allow` (it loads the thesis environment: Python, git and the other tools the workflow needs, through Nix); then start Claude Code from that same terminal and run `/thesis` again. If `nix` or `direnv` is not installed, explain how to install them for my operating system (on Windows, inside WSL). Stop here.
+2. **AI log.** Check it is running (`ai/running.md`, *Before anything: the AI log*).
+3. **Project settings.** If `ai/project.md` is missing (a project set up before profiles existed), ask for the profile and the AI policy as in 1.2–1.3, write it, and commit.
+4. **Entry point.** If one of the required step 0 files exists (`ai/kickstart.md`), it fixes the entry point. Otherwise, choose it with me, following `ai/entry-points.md`, *Choosing one*.
+5. **Step 0.** If the entry point's required file does not exist, step 0 is mine to complete before anything else, as a row by me (`ai/running.md`, *Rows by me*):
+   - Introduce it from `ai/kickstart.md`, *In plain words*.
+   - Show me the templates in `ai/template/0-start/` for my entry point: its required file, and `seeds.md` and `notes.md`, which are optional.
+   - Problem-centred: show me the shapes an observation can take (`ai/kickstart.md`, *Shapes of an observation*), each with its sentence and source, and ask which fits mine, with a decision card.
    - Ask whether I answer here or write the files myself. If I write them, wait until I say they are done, then read them and point out any `{placeholder}` left.
    - If I answer here, write each file from its template with my words only, `by: me`, `status: provisional`. Ask for any field my words leave empty; never fill it yourself.
+   - Commit: `step 0: {entry point}`.
 
-   Step 0 stays `provisional`: its gate runs at the start of SLS 1 (`../sls-1-protocol/SKILL.md`). Stop here if step 0 was just written or setup ran in this session: tell me to run `direnv allow` (the flake gives `python3` and `just`, which the hooks and `just check` need), restart Claude Code in the project, and run `/thesis` again.
-5. **SLS.** Read and follow `../sls/SKILL.md`.
-6. **DSRM.** Read and follow `../dsrm/SKILL.md`.
+   Step 0 stays `provisional`: its gate runs at the start of SLS 1 (`../sls-1-protocol/SKILL.md`).
+6. **SLS.** Read and follow `../sls/SKILL.md`.
+7. **DSRM.** Read and follow `../dsrm/SKILL.md`. The entry activity starts from step 0 (`ai/entry-points.md`, *What changes in each activity*).
 
 Each facade resumes from where the files show the work stopped (`ai/running.md`, *Where to start*), so this skill can be run again at any time.

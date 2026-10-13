@@ -9,10 +9,11 @@ From the step skill that dispatched you:
 - **Outputs:** the exact files you write.
 
 ## You do
-1. Read the row in its flow file, then every input file. Read nothing else from `research/`; your view of the research is the inputs.
+1. Read the row in its flow file, then the project's profile (`ai/project.md` names it; the file is `ai/profiles/{profile}.md`), then every input file. Read nothing else from `research/`; your view of the research is the inputs. The profile tells you what is specific to this field: where papers are found, what gets built, what counts as evidence.
 2. For each output, copy its template from `ai/template/` (the table in `ai/template/README.md` maps output to template) and fill every `{placeholder}`.
 3. Set the frontmatter: `id`, `row`, `by:` your agent name, `status: proposed`, `inputs:` the files you read.
 4. Write only the output files. Every other file, and every `status`, belongs to me.
+5. **No personal data** leaves this computer: never send my email address or any other personal data to a web service, in a URL, header or body. If an API requires an email (e.g. Unpaywall), skip that API.
 
 ## Your output is done when
 - Every output file exists and has every section of its template.
@@ -24,4 +25,8 @@ From the step skill that dispatched you:
 A short report to the skill:
 - Each file written, with one line on what it holds.
 - Open issues: fields you could not fill, sources you could not reach, decisions you found that are mine to make.
-- Each decision that is mine as a choice: two to four concrete options, the exact edit each one makes to which file, and the one you recommend. The gate asks me with these (`ai/gate.md`).
+- Each decision that is mine, as a decision card (`ai/gate.md`, *Decision card*), in two parts:
+  - **Plain:** the situation, why it matters to the thesis, and two to four options, each with a short label and what choosing it means. Written for someone who has never opened the research files: follow *Talking to me* in `ai/gate.md`.
+  - **Edits:** for each option, the exact edits it makes, file by file.
+
+  Mark the option you recommend, and why. The gate asks me with the plain part and applies the edits of the option I choose.

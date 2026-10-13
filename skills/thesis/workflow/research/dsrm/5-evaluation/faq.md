@@ -1,6 +1,6 @@
 # FAQ
 
-**What are Shaw's validation types?** [1]
+**What are Shaw's validation types?** [1] (the computing profile's; other profiles list their own in `ai/profiles/`)
 - **Analysis:** rigorous analysis shows the result is satisfactory: formal proof, empirical model, controlled experiment.
 - **Evaluation:** the result is checked against stated criteria, with a descriptive, qualitative, or empirical model.
 - **Experience:** someone other than you used the result on real examples.
