@@ -17,6 +17,6 @@ If any `research/0-start/` file is `provisional`, run a gate for row 0 (`ai/gate
 3. **1c** — gate. Once every file is decided, the protocol is frozen.
 
 ## With `change`
-The protocol is frozen. Ask me what changes and why, write `sls/1-protocol/changes/{date}-{slug}.md` from its template in my words, apply the change to the protocol file, and record the decision as a gate.
+The protocol is frozen. Ask me what changes and why, write `sls/1-protocol/changes/{date}-{slug}.md` from its template in my words, apply the change to the protocol file, and record the decision as a gate. If the change alters how a later step runs (not only what the protocol says), also add it to *Rules for this thesis* in `ai/project.md`, with the change file as its source, so every step applies it (`ai/running.md`).
 
 Done when 1c is done, or the change is recorded.

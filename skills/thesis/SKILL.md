@@ -22,8 +22,12 @@ Follow `ai/export.md`: run `just export`, then tell me in plain words what was e
 ## With `upgrade`
 Bring the project's workflow files up to this skill's version.
 1. Run `bash setup.sh --upgrade --dry-run <project root>` from this skill's base directory. Tell me, in plain words, what would be updated, added, kept and in conflict.
-2. For each conflict (a file changed both in the project and in the skill), show me what each side changed (`git diff --no-index <project file> <skill file>`, summarised in plain words) and ask, with a decision card: keep mine; take the skill's; or merge (you write a version with both changes and show it to me before saving).
-3. Run `bash setup.sh --upgrade --take <file> … <project root>` with the files I chose to take, then write the merged files. Run `just check`, then commit: `upgrade the workflow files`.
+2. For each conflict (a file changed both in the project and in the skill), show me what each side changed (`git diff --no-index <project file> <skill file>`, summarised in plain words) and ask, with a decision card:
+   - **Move mine to this thesis's files, take the skill's** (recommend it when my changes are specific to this thesis): rules that change how a step runs go to *Rules for this thesis* in `ai/project.md`, with their source; knowledge about the topic goes to *Notes for this thesis*; my own tools go to `project-tools.nix`, my own `just` recipes to `project.just`. Show me what moves where before saving.
+   - **Take the skill's**: my changes are dropped (git history keeps them). Say what I would lose, in plain words.
+   - **Keep mine**: the skill's improvements to this file are not applied.
+   - **Merge**: you write a version with both changes and show it to me before saving.
+3. Write what moves to this thesis's files, run `bash setup.sh --upgrade --take <file> … <project root>` with the files to take, then write the merged files. If `project-tools.nix` is new, `git add` it: the environment only sees files git tracks. Run `just check`, then commit: `upgrade the workflow files`.
 4. If agents (`.claude/agents/`) or hooks (`.claude/settings.json`) changed, they load only in a new session: tell me to restart Claude Code.
 
 ## No argument: run the thesis
