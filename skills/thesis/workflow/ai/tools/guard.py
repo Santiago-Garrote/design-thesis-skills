@@ -503,6 +503,9 @@ def decide(event: dict):
     spec = load_spec()
     if agent and agent not in {r.get("who") for r in spec.get("row", [])}:
         agent = "~" + agent  # an agent outside the workflow: may read, may not write the research
+    if tool.startswith("mcp__thesis__") and agent:
+        raise Refuse(f"the {agent.lstrip('~')} agent does not ask me: it returns each decision that is mine as a decision card "
+                     "in its report, and the gate asks it (ai/agent-contract.md, *You return*).")
     if tool.startswith("mcp__pax__"):
         name = tool.removeprefix("mcp__pax__")
         if agent and name not in PAX_AGENT_TOOLS:
@@ -596,6 +599,8 @@ def _test():
             ("snowballer excludes by shell", "snowballer", "Bash", {"command": "pax exclude openalex:W1 --reason x --stage screening"}, False),
             ("reader records a PDF by just", "reader", "Bash", {"command": "just papers-record P3"}, False),
             ("main records a round by just", "", "Bash", {"command": "just library-record sls/2-search/R1-forward.md"}, True),
+            ("main asks me a card", "", "mcp__thesis__ask", {"question": "x?"}, True),
+            ("reader asks me a card", "reader", "mcp__thesis__ask", {"question": "x?"}, False),
         ]
         dispatch = {"tool_name": "Agent", "tool_input": {"subagent_type": "reader", "prompt": "Inputs: sls/1-protocol/changes/2026-10-06-pilot.md"}, "cwd": str(ROOT), "session_id": "t"}
         decide(dispatch)

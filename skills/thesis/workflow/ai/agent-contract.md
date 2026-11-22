@@ -26,7 +26,7 @@ A short report to the skill:
 - Each file written, with one line on what it holds.
 - Open issues: fields you could not fill, sources you could not reach, decisions you found that are mine to make.
 - Each decision that is mine, as a decision card (`ai/gate.md`, *Decision card*): one ```json block per decision, following `ai/spec/decision-card.schema.json`. It has two parts:
-  - **Plain:** the situation, why it matters to the thesis, the question, and two to four options, each with a short label and what choosing it means. Written for someone who has never opened the research files: follow *Talking to me* in `ai/gate.md`.
+  - **Plain:** the situation, why it matters to the thesis, the question, and every real option, from two to twelve, each with a short label and what choosing it means (the gate adds one more, to ask for more explanation). A decision about a rule also gives one paper the rule lets in and one it keeps out (`ai/gate.md`, *Examples, for a rule*). Written for someone who has never opened the research files: follow *Talking to me* in `ai/gate.md`.
   - **Edits:** for each option, the exact edits it makes, file by file.
 
   Mark the option you recommend, and why. The gate asks me with the plain part and applies the edits of the option I choose.

@@ -2,7 +2,15 @@
   "mcpServers": {
     "pax": {
       "command": "pax-mcp",
-      "args": ["."]
+      "args": [
+        "."
+      ]
+    },
+    "thesis": {
+      "command": "python3",
+      "args": [
+        "ai/tools/decide_mcp.py"
+      ]
     }
   }
 }

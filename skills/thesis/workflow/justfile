@@ -119,3 +119,7 @@ export:
 # Run the guard hook's built-in tests (ai/spec/README.md)
 guard-test:
     python3 ai/tools/guard.py --test
+
+# Run the decision form's built-in tests (ai/gate.md, step 2)
+ask-test:
+    python3 ai/tools/decide_mcp.py --test

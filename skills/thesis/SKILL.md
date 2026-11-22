@@ -2,7 +2,7 @@
 name: thesis
 description: Run a design science thesis (a literature study, then design, demonstration and evaluation of an artifact) from its entry point, through the SLS and DSRM skills; or, with an argument, report where the thesis stands, write a complete review of it, build a field profile, upgrade the project's workflow files, or export the thesis document. In an empty project, set it up first.
 disable-model-invocation: true
-argument-hint: "[status | review | profile | upgrade | export]"
+argument-hint: "[status | review | profile | upgrade [path] | export]"
 ---
 # Thesis
 
@@ -23,8 +23,12 @@ Build or change the project's profile, following `ai/profiles/README.md`, *Build
 Follow `ai/export.md`: run `just export`, then tell me in plain words what was exported, which references to check, and where the files are. Remind me that the exported files are a copy: edits to the text go through the final section files.
 
 ## With `upgrade`
-Bring the project's workflow files up to this skill's version.
-1. Run `bash setup.sh --upgrade --dry-run <project root>` from this skill's base directory. Tell me, in plain words, what would be updated, added, kept and in conflict.
+Bring the project's workflow files up to this skill's version, then finish what the new version needs, so that only the restart is left to me.
+
+**Which project:** the path given after `upgrade` (`/thesis upgrade ~/theses/mine`), else the current folder. It must have an `ai/` folder; if not, say it is not a thesis project and stop. Below, *the project* is that folder: run every command there (`git -C <project>`, `cd <project> && …`), and every command that needs its tools inside its environment: `nix develop <project> -c bash -c 'cd <project> && <command>'`. Run from outside the project, this session is not in its AI log: say so once; the commits are the record of what the upgrade did.
+
+0. **Save what is not saved.** If `git -C <project> status --porcelain --untracked-files=all` lists research or artifact files, show me what they are, in plain words and counted by kind ("53 concepts and 19 coverage files drafted on 16 October, waiting for the concepts gate"), and ask with a decision card whether to commit them as they are before upgrading (recommended: the upgrade's undo is the last commit), and with what message. Leave their status as it is: committing saves them, it decides nothing.
+1. Run `bash setup.sh --upgrade --dry-run <project>` from this skill's base directory. Tell me, in plain words, what would be updated, added, kept and in conflict.
 2. For each conflict (a file changed both in the project and in the skill), show me what each side changed (`git diff --no-index <project file> <skill file>`, summarised in plain words) and ask, with a decision card:
    - **Move mine to this thesis's files, take the skill's** (recommend it when my changes are specific to this thesis): rules that change how a step runs go to *Rules for this thesis* in `ai/project.md`, with their source; knowledge about the topic goes to *Notes for this thesis*; my own tools go to `project-tools.nix`, my own `just` recipes to `project.just`. Show me what moves where before saving.
    - **Take the skill's**: my changes are dropped (git history keeps them). Say what I would lose, in plain words.
@@ -33,8 +37,12 @@ Bring the project's workflow files up to this skill's version.
 3. **What earlier upgrades dropped.** For each earlier commit named `upgrade the workflow files` (`git log --grep`), look at what it removed from workflow files (`git diff <commit>^ <commit>`) that the skill's current version does not contain: my own tools in `flake.nix`, recipes in `justfile`, rules or notes about this thesis in the method docs. Summarise each in plain words and ask, with a decision card, whether to move it to this thesis's files (as in step 2) or let it go.
 4. **Old copies of the skills.** If the project has its own copies of this skill's siblings in `.claude/skills/` (from before the skills were installed per user), they may be run instead of the installed ones. Show how each differs from the installed version, in plain words; anything specific to this thesis goes to *Rules for this thesis*; then ask to remove the copies (`git rm -r`).
 5. **Rules the skill now covers.** For each rule in *Rules for this thesis*, check whether the skill's new version does the same by default. If it does, say so and ask whether to remove it from the project's rules.
-6. Write what moves to this thesis's files, run `bash setup.sh --upgrade --take <file> … <project root>` with the files to take, then write the merged files. If `project-tools.nix` or `project.just` is new, `git add` it: the environment only sees files git tracks. Run `just check`, then commit: `upgrade the workflow files`.
-7. If agents (`.claude/agents/`), hooks (`.claude/settings.json`), the MCP servers (`.mcp.json`), skills or the environment changed, they load only in a new session: tell me to restart Claude Code, from a terminal in the thesis folder after `direnv allow`. If the upgrade brought the paper library (`ai/papers.md`) to a review already under way, say that the next `/thesis` sets it up from the round files.
+6. Write what moves to this thesis's files, run `bash setup.sh --upgrade --take <file> … <project>` with the files to take, then write the merged files. `git add` every new workflow file (`project-tools.nix`, `project.just`, `.mcp.json`…): the environment only sees files git tracks. Run `just check`, then commit: `upgrade the workflow files`.
+7. **Finish what the new version needs**, in the project's environment (the first time, Nix builds the new tools: say it can take a few minutes):
+   - **The paper library** (`ai/papers.md`), when `research/papers.nix` does not exist: with no round file, `just library-init`. With round files, it is a review under way: tell me how many decided rows they hold and that `just library-import` records them (about half a second each, and five for a paper it has to look up), then run it. Report what it recorded and, in plain words, each row it could not, with how to add it by hand.
+   - Then run `just check`. Fix with me what the new checks find that the upgrade itself caused; list, in plain words, what they find that was already there (an older file's leftover placeholder), and ask whether to fix it now.
+   - Commit: `set up the paper library` (or `import the review into the paper library`).
+8. **What is left to me.** If agents (`.claude/agents/`), hooks (`.claude/settings.json`), the MCP servers (`.mcp.json`), skills or the environment changed, they load only in a new session: tell me, step by step, to close Claude Code, open a terminal in the thesis folder, run `direnv allow`, and start Claude Code there. Name what the new version adds that I may want to set up then (a Semantic Scholar key in `.env`; `just embeddings` for the embedding index), and that `/thesis review` is the first thing to run after it.
 
 ## No argument: run the thesis
 1. **Setup.** If the project has no `ai/` folder, it is a new thesis:

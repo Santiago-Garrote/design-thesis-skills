@@ -1,5 +1,5 @@
 {
-  "enabledMcpjsonServers": ["pax"],
+  "enabledMcpjsonServers": ["pax", "thesis"],
   "hooks": {
     "SessionStart": [
       {
@@ -35,7 +35,7 @@
         ]
       },
       {
-        "matcher": "Write|Edit|MultiEdit|NotebookEdit|Bash|Read|Glob|Grep|Agent|Task|mcp__pax__.*",
+        "matcher": "Write|Edit|MultiEdit|NotebookEdit|Bash|Read|Glob|Grep|Agent|Task|mcp__pax__.*|mcp__thesis__.*",
         "hooks": [
           {
             "type": "command",

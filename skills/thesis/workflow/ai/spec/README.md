@@ -22,6 +22,7 @@ The workflow as data, for the tools that enforce it: the guard hook now (`ai/too
 | Frozen files (`[[frozen]]`) are not edited once decided, unless their condition holds | `ai/kickstart.md`, `ai/flow-sls.md`, `ai/flow-dsrm.md` |
 | The raw AI log and existing decision files are never edited | `ai/ai-log.md` |
 | Research files are changed only with the file tools, never by shell commands, so every change passes these checks | this file |
+| An agent never asks me a decision itself (the thesis `ask` tool): it returns it as a card, and the gate asks it | `ai/agent-contract.md`, *You return* |
 | An agent searches and reads the paper library (`pax` and its MCP tools) but never adds, excludes, edits, fetches or exports a paper, nor runs the `just` recipes that do | `ai/papers.md`, *The line* |
 
 ## Limits

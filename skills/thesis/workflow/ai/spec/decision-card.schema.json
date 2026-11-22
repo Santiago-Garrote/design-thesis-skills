@@ -29,10 +29,20 @@
       "type": "boolean",
       "default": false
     },
+    "examples": {
+      "description": "For a decision about a rule (a criterion, a review question, how much a question needs): one real paper the rule lets in and one it keeps out, each with why (ai/gate.md, *Examples, for a rule*). Before any search, the kind of paper each side would hold.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "lets_in": { "type": "string" },
+        "keeps_out": { "type": "string" }
+      }
+    },
     "options": {
+      "description": "Every real choice, up to 12; the thesis `ask` tool adds 'Explain it more first' as the last (ai/gate.md). More than 12: split the decision into two steps.",
       "type": "array",
       "minItems": 2,
-      "maxItems": 4,
+      "maxItems": 12,
       "items": {
         "type": "object",
         "required": ["label", "description", "edits"],

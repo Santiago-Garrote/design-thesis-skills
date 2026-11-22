@@ -3,12 +3,14 @@
 How a skill runs a gate row. The decision is mine; the skill prepares it, records it, and checks it.
 
 1. **Present.** For each file waiting at this gate: what it holds, in plain words (*Talking to me*, below), every flag raised by its reviews (`.skeptic.md`, `.citations.md`, `.examiner.md` next to it), and its path so I can open it myself. Show a file's content when I ask; never make me judge from a bare list.
-2. **Ask** with the AskUserQuestion tool, one decision card per decision (below), so every decision is a choice.
+2. **Ask** with the thesis `ask` tool, one decision card per decision (below), so every decision is a choice. It shows the card as a form, with every real option (up to 12), *Explain it more first* as the last, and a field for my own words, which go into the decision file. If the tool is not available in this session, ask with AskUserQuestion: at most four options, so a card with more is asked in two steps (first the direction, then its variants), and I ask for more explanation by typing it in *Other*.
    - **Order.** Files that others depend on first (e.g. SQs before `criteria.md` and `extraction-form.md`, which must serve the kept SQs). Open decisions the agents named as mine come before the files they affect.
-   - **One question per decision**, up to four per call.
+   - **One card per decision.** With AskUserQuestion, up to four per call.
    - **Group** decisions that share the same situation, the same options and the same reason (e.g. ten papers the reader flagged for the same criterion, on the same grounds): one question, *multiSelect*, one option per file, with what sets each one apart in its description. Any I leave unselected get their own question.
    - **Unflagged files** may be offered together in one *multiSelect* question ("accept these"); any I leave unselected get their own question.
    - **Recommend** one option when the reviews support it, marked "(Recommended)" and listed first.
+   - **Explain it more:** every card ends with *Explain it more first* (the `ask` tool adds it), so I never have to choose what I do not understand. A file I leave unselected in a *multiSelect* question gets its own card.
+2a. **When I ask for more**, by that option or in my own words: explain the decision again from the start, as if the earlier text had not been read. What the thing being decided is and what it is for in the thesis; what each option would let in, keep out or change, with a real example from the files for each (a paper, a question, a passage); and what it costs or saves, in papers or work. Then ask the same card again. Asking for more is not a decision: nothing is recorded, and I can ask as many times as I need.
 3. **Wait** for my decision on each file: accept, change, or reject. My decision is the only input to the next step; a file I have not decided on stays `proposed`.
 4. **Record.** One decision file per decided file, from `ai/template/ai-log/decision.md`, saved as `research/ai-log/decisions/{date}-{row}-{id}.md`, with `decision:` set to what I chose. *What I changed and why* holds my words. *Raw log entries* holds the session ID given at session start and the time span from the row's first dispatch to this gate (`ai/ai-log.md`). The decision is recorded before it is applied: the guard refuses a decided status on a file with no decision file (`ai/spec/README.md`).
 5. **Apply.**
@@ -30,7 +32,9 @@ Every question must make sense to someone who has never opened the research file
 - **Options:**
   - *label*: the action in plain words, one to five words ("Count it for both", "Re-check later", "Exclude it"). Never an ID or a code alone.
   - *description*: what choosing it means and what follows from it: what the thesis gains or loses, what work it triggers, what it costs.
-  - *preview* (single-select questions only): the exact edits the option makes, file by file, for me to inspect if I want. In multiSelect questions, the skill keeps the edits itself and applies them on my choice.
+  - *edits*: the exact edits the option makes, file by file, kept by the skill and applied on my choice. Before the form, say in one line which files each option changes; show the edits themselves when I ask. With AskUserQuestion, single-select questions put them in the option's *preview*.
+  - Every real choice, up to 12. More than that is not a choice I can weigh: split it into two steps, the direction first.
+- **Examples, for a rule:** a card about a criterion, a review question, how much a question needs, or any other rule of the protocol shows one real paper the rule lets in and one it keeps out, each with why, taken from the round files and records. A paraphrase of the rule is not enough: the example is what shows what it does. When no paper can be named yet (before the first search), say so and give the kind of paper each side would hold.
 
 ### Talking to me
 This applies to everything meant for me: cards, reports, progress notes, step introductions.
