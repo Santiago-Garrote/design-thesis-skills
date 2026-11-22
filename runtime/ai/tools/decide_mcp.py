@@ -14,7 +14,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-SCHEMA = ROOT / "ai" / "spec" / "decision-card.schema.json"
+# In a project the method and its runtime are one tree; in the skill's repository the method is beside the runtime.
+SCHEMA = next(p for p in (ROOT / "ai" / "spec" / "decision-card.schema.json",
+                          ROOT.parent / "workflow" / "ai" / "spec" / "decision-card.schema.json") if p.is_file())
 EXPLAIN = "Explain it more first"
 MAX_OPTIONS = 12  # beyond this a list stops being a choice I can weigh: split it in two steps (ai/gate.md)
 

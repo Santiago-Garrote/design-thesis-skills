@@ -31,9 +31,10 @@ In an empty folder for your thesis, start Claude Code and type `/thesis`. It set
 |---|---|
 | `/thesis` | Continues the thesis from where the files show it stopped |
 | `/thesis status` | Where the thesis stands: last saved work, work in progress, what is left |
+| `/thesis review` | The complete review of the thesis: what was done and decided, what is in progress, what is missing |
 | `/thesis profile` | Builds or changes the profile for your field |
 | `/thesis export` | Builds the thesis as `.docx` and `.pdf` from the accepted sections |
-| `/thesis upgrade` | Brings a thesis project up to the installed version of the skill |
+| `/thesis upgrade [path]` | Brings a thesis project up to the installed version of the skill, from anywhere |
 | `/sls`, `/dsrm`, `/sls-3-reading P12`, … | Run one part, or one step, directly |
 
 ## Update
@@ -43,8 +44,11 @@ git pull
 The skills update in place. Each thesis project keeps its own copy of the workflow rules: run `/thesis upgrade` in it to bring them up to date. Your own edits are kept, and files changed on both sides are asked about.
 
 ## How it is organised
-- `skills/thesis/`: the entry skill, its `setup.sh`, and `workflow/`, the files copied into every thesis project: the rules (`ai/`), the AI helpers (`.claude/agents/`), the logging hooks, the method docs (`research/`), the environment (`flake.nix`).
-- `skills/sls*/`, `skills/dsrm*/`: one skill per part and per step.
+- `workflow/`: the method, as data: the rules (`ai/`, with the flow and its spec in `ai/spec/`), the agents' instructions (`.claude/agents/`), the method docs (`research/`). It is what makes a thesis follow this method, whatever runs it.
+- `runtime/`: what runs the method today: the checks, the guard, the AI log hooks and the decision form (`ai/tools/`), the hooks' wiring (`.claude/settings.json`), the MCP servers (`.mcp.json`), the environment (`flake.nix`, `.envrc`) and the `justfile`.
+- `setup.sh`: sets up or upgrades a thesis project. It lays `workflow/` and `runtime/` over the project with the paths they have here, so a project holds one tree, and records the method's version (`VERSION`) in `ai/workflow-version`.
+- `skills/thesis/`: the entry skill; `skills/sls*/`, `skills/dsrm*/`: one skill per part and per step. They run the method in Claude Code.
+- `VERSION`, `CHANGELOG.md`: the method's version, and what each version changed.
 
 Uninstall with `./install.sh --uninstall`.
 

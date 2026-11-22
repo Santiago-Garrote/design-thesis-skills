@@ -3,6 +3,7 @@
 !.gitignore
 !.claude/
 !.mcp.json
+!.envrc
 .claude/settings.local.json
 research/papers/*.pdf
 build/
