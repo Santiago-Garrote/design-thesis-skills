@@ -20,26 +20,84 @@ views:
 status:
     python3 ai/tools/research.py status
 
-# Upload the paper PDFs in research/papers/ to the "papers" GitHub release
+# Set up the paper library in research/ (ai/papers.md)
+library-init:
+    python3 ai/tools/research.py library-init
+
+# A review started before the library: set it up and record every round's decisions and PDFs (ai/papers.md)
+library-import:
+    python3 ai/tools/research.py library-import
+
+# Record the decisions of round files in the library (all rounds when none is named): gates 2b and 2d
+library-record *files:
+    python3 ai/tools/research.py library-record {{ files }}
+
+# Add the PDFs in research/papers/ the library has no artifact for, and back them up: gate 3c
+library-record-pdfs *pids:
+    python3 ai/tools/research.py library-record-pdfs {{ pids }}
+
+# Move a paper the full text excludes to the library's exclusions, keeping its P ID: gate 3c
+library-exclude pid criterion *reason:
+    python3 ai/tools/research.py library-exclude {{ pid }} {{ criterion }} {{ reason }}
+
+# The path of a paper's PDF, fetched first if needed
+paper-pdf pid:
+    @python3 ai/tools/research.py library-pdf {{ pid }}
+
+# Fetch every paper's PDF, restoring the ones added from a file from research/.pdfs/ (or the directory given)
+papers-sync dir="research/.pdfs":
+    pax sync --from {{ dir }}
+
+# The review's PRISMA 2020 counts, per round (ai/papers.md)
+papers-stats:
+    pax stats --by-label
+
+# Back up the PDFs added from a file to the "papers" release of this thesis's private GitHub repository
 papers-push:
     #!/usr/bin/env bash
     set -euo pipefail
-    gh repo view >/dev/null 2>&1 || { echo "No GitHub repository linked (or gh not logged in): the PDFs stay in research/papers/ on this computer."; exit 0; }
+    gh repo view >/dev/null 2>&1 || { echo "No GitHub repository linked (or gh not logged in): the backup stays in research/.pdfs/ on this computer. Copy it off this machine."; exit 0; }
+    if [ "$(gh repo view --json visibility -q .visibility)" != "PRIVATE" ]; then echo "The GitHub repository is not private: publishing the PDFs there would publish paywalled papers. Copy research/.pdfs/ somewhere private instead."; exit 1; fi
+    pax export pdfs
     shopt -s nullglob
-    pdfs=(research/papers/*.pdf)
-    if [ ${#pdfs[@]} -eq 0 ]; then echo "No PDFs in research/papers/."; exit 0; fi
-    gh release view papers >/dev/null 2>&1 || gh release create papers --title "Papers" --notes "PDFs of the papers read in the SLS (research/papers/)."
-    gh release upload papers "${pdfs[@]}" --clobber
-    echo "Uploaded ${#pdfs[@]} PDF(s) to the papers release."
+    files=(research/.pdfs/*.pdf research/.pdfs/manifest.json)
+    if [ ${#files[@]} -le 1 ]; then echo "No PDF added from a file: nothing to back up (the others download again)."; exit 0; fi
+    gh release view papers >/dev/null 2>&1 || gh release create papers --title "Papers" --notes "Backup of the PDFs the paper library cannot download again (pax export pdfs)."
+    gh release upload papers "${files[@]}" --clobber
+    echo "Uploaded $(( ${#files[@]} - 1 )) PDF(s) and their manifest to the papers release."
 
-# Download the paper PDFs from the "papers" GitHub release into research/papers/
+# Restore the backup from the "papers" release into research/.pdfs/, then fetch every paper
 papers-pull:
     #!/usr/bin/env bash
     set -euo pipefail
-    gh repo view >/dev/null 2>&1 || { echo "No GitHub repository linked (or gh not logged in): the PDFs stay in research/papers/ on this computer."; exit 0; }
-    if ! gh release view papers >/dev/null 2>&1; then echo "No papers release yet."; exit 0; fi
-    gh release download papers --dir research/papers --pattern '*.pdf' --clobber
-    echo "Downloaded the papers release into research/papers/."
+    gh repo view >/dev/null 2>&1 || { echo "No GitHub repository linked (or gh not logged in)."; exit 0; }
+    if gh release view papers >/dev/null 2>&1; then
+      mkdir -p research/.pdfs
+      gh release download papers --dir research/.pdfs --clobber
+    else
+      echo "No papers release yet."
+    fi
+    pax sync --from research/.pdfs
+
+# Start the local embedding server and load its model, for the library's index (ai/papers.md, *Embeddings*)
+embeddings:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    up() { curl -sf http://localhost:11434/api/tags >/dev/null; }
+    if ! up; then
+      mkdir -p build
+      nohup ollama serve > build/ollama.log 2>&1 &
+      for _ in $(seq 30); do up && break; sleep 1; done
+    fi
+    up || { echo "Ollama did not start: see build/ollama.log."; exit 1; }
+    if ollama list | grep -q '^nomic-embed-text'; then
+      echo "Embedding model already loaded."
+    elif [ -n "${PAX_EMBED_MODELFILE:-}" ]; then
+      ollama create nomic-embed-text -f "$PAX_EMBED_MODELFILE"
+    else
+      ollama pull nomic-embed-text
+    fi
+    echo "Embeddings ready: Ollama on localhost:11434 with nomic-embed-text."
 
 # Git commit with message
 commit message:

@@ -2,6 +2,7 @@
 !.gitkeep
 !.gitignore
 !.claude/
+!.mcp.json
 .claude/settings.local.json
 research/papers/*.pdf
 build/

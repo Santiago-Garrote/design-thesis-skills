@@ -31,7 +31,7 @@ Bring the project's workflow files up to this skill's version.
 4. **Old copies of the skills.** If the project has its own copies of this skill's siblings in `.claude/skills/` (from before the skills were installed per user), they may be run instead of the installed ones. Show how each differs from the installed version, in plain words; anything specific to this thesis goes to *Rules for this thesis*; then ask to remove the copies (`git rm -r`).
 5. **Rules the skill now covers.** For each rule in *Rules for this thesis*, check whether the skill's new version does the same by default. If it does, say so and ask whether to remove it from the project's rules.
 6. Write what moves to this thesis's files, run `bash setup.sh --upgrade --take <file> … <project root>` with the files to take, then write the merged files. If `project-tools.nix` or `project.just` is new, `git add` it: the environment only sees files git tracks. Run `just check`, then commit: `upgrade the workflow files`.
-7. If agents (`.claude/agents/`), hooks (`.claude/settings.json`), skills or the environment changed, they load only in a new session: tell me to restart Claude Code, from a terminal in the thesis folder after `direnv allow`.
+7. If agents (`.claude/agents/`), hooks (`.claude/settings.json`), the MCP servers (`.mcp.json`), skills or the environment changed, they load only in a new session: tell me to restart Claude Code, from a terminal in the thesis folder after `direnv allow`. If the upgrade brought the paper library (`ai/papers.md`) to a review already under way, say that the next `/thesis` sets it up from the round files.
 
 ## No argument: run the thesis
 1. **Setup.** If the project has no `ai/` folder, it is a new thesis:
@@ -42,9 +42,14 @@ Bring the project's workflow files up to this skill's version.
    5. Commit: `set up the thesis workflow`.
    6. **Restart, once.** The AI log hooks and the agents only load when Claude Code starts. Tell me, step by step: close Claude Code; open a terminal in the thesis folder; run `direnv allow` (it loads the thesis environment: Python, git and the other tools the workflow needs, through Nix); then start Claude Code from that same terminal and run `/thesis` again. If `nix` or `direnv` is not installed, explain how to install them for my operating system (on Windows, inside WSL). Stop here.
 2. **AI log.** Check it is running (`ai/running.md`, *Before anything: the AI log*).
-3. **Project settings.** If `ai/project.md` is missing (a project set up before profiles existed), ask for the profile and the AI policy as in 1.2–1.3, write it, and commit.
-4. **Entry point.** If one of the required step 0 files exists (`ai/kickstart.md`), it fixes the entry point. Otherwise, choose it with me, following `ai/entry-points.md`, *Choosing one*.
-5. **Step 0.** If the entry point's required file does not exist, step 0 is mine to complete before anything else, as a row by me (`ai/running.md`, *Rows by me*):
+3. **Paper library** (`ai/papers.md`). If `pax` is not on PATH, say the library is not available here (*Without pax*) and go on. Otherwise:
+   - If `research/papers.nix` does not exist: with no round file yet, run `just library-init` and commit (`set up the paper library`). With round files, it is a review under way: tell me how many decided rows they hold and that `just library-import` records them, about five seconds each, then ask with a decision card whether to run it now (in the background) or later. After it, run `just check` and commit (`import the review into the paper library`), naming any row it could not record.
+   - If the `pax` MCP tools are missing from this session, the server did not start: tell me to restart from the thesis environment.
+   - If `.env` has no `SEMANTIC_SCHOLAR_API_KEY`, say once that a free key makes every round faster and where it goes.
+   - **Embeddings:** if `curl -sf localhost:11434/api/tags` fails, say the embedding index needs Ollama, and offer `just embeddings`. It is optional: everything else works without it.
+4. **Project settings.** If `ai/project.md` is missing (a project set up before profiles existed), ask for the profile and the AI policy as in 1.2–1.3, write it, and commit.
+5. **Entry point.** If one of the required step 0 files exists (`ai/kickstart.md`), it fixes the entry point. Otherwise, choose it with me, following `ai/entry-points.md`, *Choosing one*.
+6. **Step 0.** If the entry point's required file does not exist, step 0 is mine to complete before anything else, as a row by me (`ai/running.md`, *Rows by me*):
    - Introduce it from `ai/kickstart.md`, *In plain words*.
    - Show me the templates in `ai/template/0-start/` for my entry point: its required file, and `seeds.md` and `notes.md`, which are optional.
    - Problem-centred: show me the shapes an observation can take (`ai/kickstart.md`, *Shapes of an observation*), each with its sentence and source, and ask which fits mine, with a decision card.
@@ -53,7 +58,7 @@ Bring the project's workflow files up to this skill's version.
    - Commit: `step 0: {entry point}`.
 
    Step 0 stays `provisional`: its gate runs at the start of SLS 1 (`../sls-1-protocol/SKILL.md`).
-6. **SLS.** Read and follow `../sls/SKILL.md`.
-7. **DSRM.** Read and follow `../dsrm/SKILL.md`. The entry activity starts from step 0 (`ai/entry-points.md`, *What changes in each activity*).
+7. **SLS.** Read and follow `../sls/SKILL.md`.
+8. **DSRM.** Read and follow `../dsrm/SKILL.md`. The entry activity starts from step 0 (`ai/entry-points.md`, *What changes in each activity*).
 
 Each facade resumes from where the files show the work stopped (`ai/running.md`, *Where to start*), so this skill can be run again at any time.

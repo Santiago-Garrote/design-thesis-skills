@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "pax": {
+      "command": "pax-mcp",
+      "args": ["."]
+    }
+  }
+}

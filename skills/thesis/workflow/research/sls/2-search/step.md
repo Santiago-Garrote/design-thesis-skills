@@ -30,6 +30,8 @@ Templates in `ai/template/sls/2-search/`. Flow rows 2a–2d (`ai/flow-sls.md`).
 | `R0.md` | The start set, screened |
 | `R{k}-backward.md`, `R{k}-forward.md` | One round in one direction, screened |
 
+The searches themselves, every paper let in and every exclusion are also kept in the paper library, next to this folder: `research/search-log.jsonl`, `papers.nix`, `excluded.nix` (`ai/papers.md`). The round files stay the record of screening; `just check` keeps the two in step.
+
 ---
 
 ## References

@@ -8,12 +8,12 @@ for: Any other field, or when unsure: a neutral starting point to adapt
 Any field where the thesis designs something and tests it: a method, a guideline, a programme, a process, a tool, a model. Health, education, management, design, the social sciences. A starting point: adapt it with `/thesis profile`.
 
 ## Literature sources
-- **Search (row 2a):** Google Scholar, to avoid bias toward one publisher [1]; Scopus or Web of Science through the university library when available; the field's own database: PubMed (health), ERIC (education), PsycINFO (psychology), EconLit or SSRN (economics, business).
-- **Snowballing (row 2c):** OpenAlex (`api.openalex.org`) and Semantic Scholar, through `curl`, for reference lists and citing papers; the paper itself when they are incomplete.
+- **Search (row 2a):** the paper library's `search` (`ai/papers.md`): OpenAlex, Crossref, Semantic Scholar and arXiv at once, merged and logged. Besides it: Google Scholar, to avoid bias toward one publisher [1]; Scopus or Web of Science through the university library when available; the field's own database: PubMed (health), ERIC (education), PsycINFO (psychology), EconLit or SSRN (economics, business).
+- **Snowballing (row 2c):** the paper library's `refs` and `cited_by` (OpenAlex and Semantic Scholar, `ai/papers.md`); the paper itself when a seed's list is incomplete. Without the library: OpenAlex (`api.openalex.org`) and Semantic Scholar through `curl`.
 - **Existing reviews (row 1a):** the same sources, searching for "systematic review", "scoping review", "meta-analysis" on the topic.
 
 ## Review guidelines
-Kitchenham and Charters [2] and Wohlin [1], as in `research/sls/README.md`. Many fields also expect the review to be reported following PRISMA 2020 [3]: the Method chapter reports the numbers of papers found, screened, excluded (with reasons) and included, which the round files and decision files already hold.
+Kitchenham and Charters [2] and Wohlin [1], as in `research/sls/README.md`. Many fields also expect the review to be reported following PRISMA 2020 [3]: the Method chapter reports the numbers of papers found, screened, excluded (with reasons) and included, which the round files and decision files already hold, and `just papers-stats` counts (`ai/papers.md`, *Reporting*).
 
 ## Artifact kinds
 Hevner et al.'s four kinds [4]: *constructs* (a vocabulary, a classification), *models* (how parts of a situation relate), *methods* (a procedure, a guideline, a programme), *instantiations* (a working tool or a real implementation).

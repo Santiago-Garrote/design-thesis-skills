@@ -29,6 +29,7 @@ How AI skills and agents run the steps of `research/sls/` and `research/dsrm/`. 
 | `checks.md` | What `just check` and `just views` do |
 | `status.md` | What `/thesis status` reports |
 | `export.md` | How the thesis becomes one document, and why the research files stay the source |
+| `papers.md` | The paper library: where the papers, their PDFs and the search log live, and who may change them |
 | `template/` | The template of every file the flow produces |
 | `spec/` | The workflow as data, and the rules the guard hook enforces (`spec/README.md`) |
 

@@ -10,13 +10,13 @@ Rows run by the `sls` skill (`skills.md`), after step 0 (`kickstart.md`). Paths 
 | 1c | Me | 1a + 1b files | Status of each set | **Protocol frozen.** Later changes: `sls/1-protocol/changes/{date}-{slug}.md` |
 | **SLS 2 Search** · `sls-2-search` | | | | |
 | 2a | `snowballer` | `sls/1-protocol/criteria.md`, `sls/1-protocol/SQ*.md`, `0-start/seeds.md` | `sls/2-search/search-string.md`, `R0.md` (candidates, each with its I/X criterion and the SQs it would serve) | — |
-| 2b | Me | `sls/2-search/R0.md` | P IDs assigned in `R0.md` | **Include/exclude** |
+| 2b | Me | `sls/2-search/R0.md` | P IDs assigned in `R0.md`; decisions recorded in the paper library (`papers.md`) | **Include/exclude** |
 | 2c | `snowballer` | `sls/2-search/R{k-1}*.md`, `sls/1-protocol/criteria.md`, `sls/1-protocol/SQ*.md`, accepted `sls/4-synthesis/SQ*.coverage.md`: only the papers that added something new to a question still open | `sls/2-search/R{k}-backward*.md`, `R{k}-forward*.md` (one pair per batch: `R{k}-backward.md`, `R{k}-backward-2.md`…) | — |
-| 2d | Me | 2c files | P IDs assigned | **Include/exclude** |
+| 2d | Me | 2c files | P IDs assigned; decisions recorded in the paper library | **Include/exclude** |
 | **SLS 3 Reading** · `sls-3-reading` (for each new P) | | | | |
-| 3a | `reader` | `papers/P{n}.pdf` (else the paper online), `sls/1-protocol/quality.md`, `extraction-form.md`, `criteria.md`, `SQ*.md`, accepted `sls/4-synthesis/C*.md` once any exist | `sls/3-reading/P{n}.md` (with the SQs it serves and what it adds to each), `papers/P{n}.pdf` if downloaded | — |
+| 3a | `reader` | the paper's PDF from the paper library, or `papers/P{n}.pdf` (else the paper online), `sls/1-protocol/quality.md`, `extraction-form.md`, `criteria.md`, `SQ*.md`, accepted `sls/4-synthesis/C*.md` once any exist | `sls/3-reading/P{n}.md` (with the SQs it serves and what it adds to each), `papers/P{n}.pdf` if downloaded | — |
 | 3b | `citation-checker` | `sls/3-reading/P{n}.md`, the paper | `sls/3-reading/P{n}.citations.md` | — |
-| 3c | Me | 3a + 3b files | Status set; key papers proposed (`sls/3-reading/step.md`); PDFs published with `just papers-push` | **Record accepted** |
+| 3c | Me | 3a + 3b files | Status set; key papers proposed (`sls/3-reading/step.md`); PDFs added to the paper library and backed up; embedding index updated (`papers.md`) | **Record accepted** |
 | **SLS 4 Synthesis** · `sls-4-synthesis` | | | | |
 | 4a | `synthesizer` | Accepted `sls/3-reading/P*.md`, `sls/4-synthesis/C*.md`, `sls/4-synthesis/SQ*.coverage.md`, `sls/1-protocol/SQ*.md`, `sls/2-search/R*.md` | `sls/4-synthesis/C{n}.md` (definition, papers, comparison), new or updated; `SQ{n}.coverage.md` per SQ (papers read, what is new, status, what to read next, what is deferred) | — |
 | 4b | Me | 4a files | Status set; merges and splits; key papers updated; each question's status (open, saturated, complete) confirmed | **Concepts and coverage accepted** |

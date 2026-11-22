@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-"""`just check`, `just views` and `just status` for the research folder. Spec: ai/checks.md, ai/status.md.
+"""`just check`, `just views` and `just status` for the research folder, and the paper library's recipes.
+Spec: ai/checks.md, ai/status.md, ai/papers.md.
 
     python3 ai/tools/research.py check    # exits 1 if any rule is broken
     python3 ai/tools/research.py views    # regenerates research/views/
     python3 ai/tools/research.py status   # where the thesis stands
+    python3 ai/tools/research.py library-init | library-record [R files] | library-pdf P{n}
+                                 | library-record-pdfs [P{n}…] | library-exclude P{n} X{m} [reason] | library-import
 """
 import re
 import subprocess
@@ -439,12 +442,14 @@ def check(_args):
     check_decisions(docs, errors)
     check_id_rule(errors)
     check_traceability(docs, errors)
+    library = check_library(docs, errors)
     for name, newer in stale_sections(docs).items():
         errors.append(f"chapter section {name} is stale: changed since accepted: {', '.join(newer)}")
 
     print(f"Checked {len(docs)} files.")
     print(f"Stop rule: {stop_rule(docs)}.")
     print(f"Questions: {need_summary(docs)}.")
+    print(f"Paper library: {library}.")
     need_gaps = [e for e in errors if re.search(r"sls/1-protocol/SQ\d+\.md: missing section '## (Kind|Unit|Enough when|Reading order)'"
                                                 r"|sls/3-reading/P\d+\.md: missing section '## Serves'", e)]
     if need_gaps:
@@ -743,7 +748,9 @@ def status(_args):
 
 BUILD = ROOT / "build"
 REFERENCES = VIEWS / "references.json"  # generated, committed, so an export works offline
-DOI = re.compile(r"\b(10\.\d{4,9}/[^\s|)>\]]+)", re.I)
+# A DOI may hold balanced parentheses and <>;: (Elsevier's 0165-6074(89)90137-3, Wiley's SICI DOIs); a closing
+# parenthesis or > with no opening one ends it, as around a markdown link.
+DOI = re.compile(r"\b(10\.\d{4,9}/(?:\([^\s()|]*\)|<[^\s<>|]*>|[^\s|()<>\[\]])+)", re.I)
 CITE = re.compile(r"@(P\d+)\b")
 CHAPTERS = {1: "Introduction", 2: "Literature review", 3: "Method", 4: "Artifact description",
             5: "Evaluation", 6: "Discussion", 7: "Conclusion"}  # research/README.md, *Thesis chapters*
@@ -760,8 +767,12 @@ def paper_doi(pid, records, papers):
                  papers.get(pid, {}).get("reference", "")):
         m = DOI.search(text or "")
         if m:
-            return m.group(1).rstrip(".,;")
+            return clean_doi(m.group(1))
     return ""
+
+
+def clean_doi(doi: str) -> str:
+    return doi.rstrip(".,;")
 
 
 def fetch_csl(doi: str):
@@ -895,8 +906,309 @@ def export(args):
     return failed
 
 
+# ---------- paper library (ai/papers.md) ----------
+
+LIBRARY = RESEARCH / "papers.nix"
+ROUND = re.compile(r"sls/2-search/R\d+(-backward|-forward)?(-\d+)?\.md")
+PAX_REF = re.compile(r"\b((?:openalex|crossref|semanticscholar|arxiv|dblp):\S+)")
+OPENALEX = re.compile(r"openalex\.org/(W\d+)")
+
+
+def pax(*args, check=False):
+    """Run pax from the project root with --json: (exit code, parsed stdout or None, stderr)."""
+    import json
+    import shutil
+    if not shutil.which("pax"):
+        raise FileNotFoundError("pax is not on PATH: open the thesis environment first (direnv allow)")
+    r = subprocess.run(["pax", "--json", *args], cwd=ROOT, capture_output=True, text=True)
+    try:
+        out = json.loads(r.stdout) if r.stdout.strip() else None
+    except ValueError:
+        out = None
+    errs = []
+    for line in r.stderr.splitlines():
+        try:
+            item = json.loads(line)
+            errs.append(item.get("error", item.get("warning", {})).get("message", line))
+        except ValueError:
+            errs.append(line)
+    if check and r.returncode != 0:
+        raise RuntimeError(f"pax {' '.join(args)}: " + ("; ".join(errs) or f"exit {r.returncode}"))
+    return r.returncode, out, "; ".join(errs)
+
+
+def title_year(title, year) -> str:
+    return re.sub(r"\W+", " ", str(title or "")).strip().lower() + f"|{year or ''}"
+
+
+def reference_title_year(text: str) -> str:
+    title, year = re.search(r"\*(.+?)\*", text), re.search(r"\((\d{4})[a-z]?\)", text)
+    return title_year(title.group(1), year.group(1) if year else "") if title else ""
+
+
+def library_state():
+    """(declared papers by alias, exclusions by alias, exclusion keys and title|year, lower-cased, papers without an alias).
+    pax keys an exclusion by the DOI it resolves a reference to, so a row excluded by its OpenAlex record is found by title."""
+    _, listed, _ = pax("list", check=True)
+    _, excluded, _ = pax("list", "--excluded", check=True)
+    papers = listed["papers"] if listed else []
+    exclusions = excluded["exclusions"] if excluded else []
+    return ({p["alias"]: p for p in papers if p.get("alias")},
+            {e["alias"]: e for e in exclusions if e.get("alias")},
+            {str(e["key"]).lower() for e in exclusions} | {title_year(e.get("title"), y) for e in exclusions for y in (e.get("year"), "")},
+            [p for p in papers if not p.get("alias")])
+
+
+def row_references(row):
+    """The pax references a candidate row names, best first: its pax ID column, else each DOI in its reference
+    (the main record, then "Other records"), then its OpenAlex record."""
+    cell = row.get("pax ID", "").strip().strip("`")
+    if PAX_REF.fullmatch(cell):
+        return [cell]
+    text = row.get("Reference", "")
+    refs = list(dict.fromkeys("doi:" + clean_doi(m.group(1)).lower() for m in DOI.finditer(text)))
+    m = OPENALEX.search(text)
+    return refs + ([f"openalex:{m.group(1)}"] if m else [])
+
+
+def exclusion_key(ref: str) -> str:
+    return ref.removeprefix("doi:").lower()
+
+
+def row_decision(row):
+    """('include' | 'exclude' | '', criterion) from the Decision column, as gate 2b / 2d writes it."""
+    decision = row.get("Decision", "").strip()
+    m = re.match(r"(include|exclude)\b", decision, re.I)
+    if not m:
+        return "", ""
+    crit = re.search(r"\b([IX]\d+)\b", decision) or re.search(r"\b([IX]\d+)\b", row.get("Criterion", ""))
+    return m.group(1).lower(), crit.group(1) if crit else ""
+
+
+def add_paper(ref: str, extra):
+    """`pax add` a row's reference: a DOI through OpenAlex (its record carries the PDF link), else through Crossref."""
+    if not ref.startswith("doi:"):
+        return pax("add", ref, *extra)
+    doi = ref.removeprefix("doi:")
+    code, out, err = pax("add", f"openalex:doi:{doi}", *extra)
+    return pax("add", f"crossref:{doi}", *extra) if code == 4 else (code, out, err)
+
+
+def library_init(_args):
+    """Create the paper library in research/ (papers.nix, its flake and .gitignore), keeping any file already there."""
+    import shutil
+    if LIBRARY.is_file():
+        print("The paper library already exists: research/papers.nix.")
+        return 0
+    if not shutil.which("pax"):
+        print("pax is not on PATH: open the thesis environment first (direnv allow). Without it, see ai/papers.md, *Without pax*.")
+        return 1
+    r = subprocess.run(["pax", "init"], cwd=ROOT, capture_output=True, text=True)
+    print(r.stdout.strip() or r.stderr.strip())
+    return r.returncode
+
+
+def library_record(args):
+    """Record the decided rows of round files in the library: includes added with their P ID, excludes with their criterion."""
+    files = [RESEARCH / a.removeprefix("research/") for a in args] or sorted(
+        p for p in (RESEARCH / "sls" / "2-search").glob("R*.md") if ROUND.fullmatch(p.relative_to(RESEARCH).as_posix()))
+    declared, excluded_alias, excluded_keys, _ = library_state()
+    done = skipped = 0
+    problems = []
+    for path in files:
+        doc = Doc(path)
+        round_name = path.stem
+        for row in tables(doc.section("Candidates")):
+            decision, crit = row_decision(row)
+            if not decision:
+                continue
+            refs, pid = row_references(row), row.get("P ID", "").strip()
+            label = f"{round_name} row {row.get('#') or row.get('Reference', '')[:50]}"
+            if decision == "include" and re.fullmatch(r"P\d+", pid):
+                if pid in declared or pid in excluded_alias:
+                    skipped += 1
+                    continue
+                if not refs:
+                    problems.append(f"{label}: {pid} has no DOI, OpenAlex record or pax ID to add it by: find it with "
+                                    f"`pax search \"<title>\"`, then `pax add <id>` and `pax edit <key> --alias {pid}`")
+                    continue
+                extra = ["--label", "seeds"] if re.search(r"seeds", row.get("Source", "") + row.get("Found by", ""), re.I) else []
+                tried = []
+                for ref in refs:
+                    code, out, err = add_paper(ref, extra)
+                    if code == 0 and out:
+                        break
+                    tried.append(f"{ref.removeprefix('doi:')}: {err or f'exit {code}'}")
+                    if code != 4:  # found, but refused: another reference of the same work would be refused too
+                        break
+                if code != 0 or not out:
+                    problems.append(f"{label}: {pid} could not be added ({'; '.join(tried)})")
+                    continue
+                code, _, err = pax("edit", out["citation_key"], "--alias", pid)
+                if code != 0:
+                    problems.append(f"{label}: added as {out['citation_key']}, but alias {pid} failed: {err}")
+                    continue
+                declared[pid] = out
+                done += 1
+                print(f"  {pid}: added as {out['citation_key']}")
+            elif decision == "exclude":
+                if not refs:
+                    problems.append(f"{label}: an exclusion with no DOI, OpenAlex record or pax ID: not recorded")
+                    continue
+                ref = refs[0]
+                # A row excluded with a P ID passed screening and was excluded on its full text (gate 3c): it keeps its P ID.
+                full_text = bool(re.fullmatch(r"P\d+", pid))
+                if (exclusion_key(ref) in excluded_keys or reference_title_year(row.get("Reference", "")) in excluded_keys
+                        or (full_text and pid in excluded_alias)):
+                    skipped += 1
+                    continue
+                if full_text and pid in declared:
+                    problems.append(f"{label}: {pid} is excluded in the round file but still a paper of the library: "
+                                    f"`just library-exclude {pid} {crit or 'X?'} \"reason\"`")
+                    continue
+                # A full-text exclusion's reason is the gate's note in the Decision column, not the screening reason.
+                note = re.sub(r"^exclude\s*(\([^)]*\))?[;:,.\s]*", "", row.get("Decision", ""), flags=re.I) if full_text else ""
+                reason = re.sub(r"\s+", " ", note or row.get("Reason", "") or f"criterion {crit}").strip()[:300]
+                # The title and year from the reference spare a lookup per row, and let `stats` match a paper with no DOI.
+                text = row.get("Reference", "")
+                title, year = re.search(r"\*(.+?)\*", text), re.search(r"\((\d{4})[a-z]?\)", text)
+                code, out, err = pax("exclude", ref.removeprefix("doi:"), "--reason", reason,
+                                     "--stage", "full-text" if full_text else "screening",
+                                     *(["--criterion", crit] if crit else []),
+                                     "--round", "3c" if full_text and "3c" in row.get("Decision", "") else round_name,
+                                     *(["--alias", pid] if full_text else []),
+                                     *(["--title", title.group(1).strip()] if title else []),
+                                     *(["--year", year.group(1)] if year else []))
+                if code != 0:
+                    problems.append(f"{label}: exclusion not recorded: {err or f'exit {code}'}")
+                    continue
+                excluded_keys |= {exclusion_key(ref), reference_title_year(text)}
+                done += 1
+    print(f"Recorded {done} decision(s); {skipped} already in the library.")
+    for p in problems:
+        print(f"  - {p}")
+    return 1 if problems else 0
+
+
+def library_pdf(args):
+    """The PDF of a paper in the library, by P ID: fetched first if needed. Prints its path."""
+    import os
+    if len(args) != 1:
+        print("usage: research.py library-pdf P{n}")
+        return 2
+    env = dict(os.environ, PAX_PDF_VIEWER="true")  # `pax open` with a viewer that does nothing: fetch, then print the path
+    r = subprocess.run(["pax", "--json", "open", args[0]], cwd=ROOT, capture_output=True, text=True, env=env)
+    if r.returncode == 0:
+        import json
+        print(json.loads(r.stdout)["path"])
+        return 0
+    print(f"{args[0]}: no PDF in the library ({r.stderr.strip() or f'exit {r.returncode}'})")
+    return 1
+
+
+def library_record_pdfs(args):
+    """Add to the library the PDFs saved as research/papers/P{n}.pdf that it has no artifact for, then back them up."""
+    pids = args or sorted((p.stem for p in (RESEARCH / "papers").glob("P*.pdf")), key=num)
+    declared, excluded_alias, _, _ = library_state()
+    added, problems = 0, []
+    for pid in pids:
+        path = RESEARCH / "papers" / f"{pid}.pdf"
+        paper = declared.get(pid)
+        if pid in excluded_alias:
+            continue  # excluded on its full text: its PDF has no place in the library
+        if not path.is_file() or paper is None:
+            if paper is None and path.is_file():
+                problems.append(f"{pid}: research/papers/{pid}.pdf exists but {pid} is not in the library (record its round first)")
+            continue
+        if paper.get("fetched"):
+            continue
+        code, _, err = pax("fetch", pid, "--file", path.relative_to(ROOT).as_posix())
+        if code != 0:
+            problems.append(f"{pid}: {err or f'exit {code}'}")
+            continue
+        added += 1
+        print(f"  {pid}: research/papers/{pid}.pdf added")
+    code, out, err = pax("export", "pdfs")
+    print(f"Added {added} PDF(s). Backup: {out['exported'] if out else 0} PDF(s) in research/.pdfs/"
+          + (f" ({err})" if code != 0 else ""))
+    for p in problems:
+        print(f"  - {p}")
+    return 1 if problems or code != 0 else 0
+
+
+def library_exclude(args):
+    """Gate 3c: a paper the full text excludes leaves the library's papers for its exclusions, keeping its P ID."""
+    if len(args) < 2:
+        print('usage: research.py library-exclude P{n} X{m} ["reason"]')
+        return 2
+    pid, crit, reason = args[0], args[1], " ".join(args[2:]) or f"criterion {args[1]}"
+    code, shown, err = pax("show", pid)
+    paper = (shown or {}).get("declared")
+    if not paper:
+        print(f"{pid} is not among the library's papers: {err or 'not declared'}")
+        return 1
+    ref = (paper.get("doi") or "").removeprefix("https://doi.org/")
+    if not ref:
+        print(f"{pid} has no DOI to record its exclusion by: exclude it by hand (pax exclude <reference> --alias {pid} …)")
+        return 1
+    pax("remove", paper["citation_key"], check=True)
+    code, _, err = pax("exclude", ref, "--reason", reason, "--stage", "full-text", "--criterion", crit,
+                       "--round", "3c", "--title", paper["title"], *(["--year", str(paper["year"])] if paper.get("year") else []),
+                       "--alias", pid)
+    if code != 0:
+        print(f"{pid} was removed but its exclusion failed ({err}): re-add it with `pax add` or exclude it by hand")
+        return 1
+    print(f"{pid}: excluded at full text ({crit})")
+    return 0
+
+
+def library_import(_args):
+    """A review started before the library: set it up, record every round's decisions, then the PDFs in research/papers/."""
+    if library_init([]):
+        return 1
+    failed = library_record([])
+    return library_record_pdfs([]) or failed
+
+
+def check_library(docs, errors):
+    """The library and the round files agree on the P IDs. A summary line, or why the check was skipped."""
+    if not LIBRARY.is_file():
+        return "not set up (`just library-init`, or `just library-import` for a review already under way)"
+    try:
+        declared, excluded_alias, excluded_keys, unnamed = library_state()
+    except (FileNotFoundError, RuntimeError) as e:
+        return f"not checked: {e}"
+    assigned, found = assigned_papers(docs), []
+    for pid in sorted(set(assigned) - set(declared) - set(excluded_alias), key=num):
+        found.append(f"{pid} is let in by {assigned[pid]['round']} but is not in the paper library: run `just library-record`; "
+                      "one it cannot find is added by hand (ai/papers.md, *Setting it up*)")
+    for pid in sorted((set(declared) | set(excluded_alias)) - set(assigned), key=num):
+        found.append(f"the paper library names {pid}, which no round file assigns (sls/2-search/R*.md, P ID column)")
+    for p in unnamed:
+        found.append(f"the paper library holds {p['citation_key']} with no P ID: give it one at a gate, or remove it")
+    missing = 0
+    for d in docs:
+        if ROUND.fullmatch(d.rel):
+            for row in tables(d.section("Candidates")):
+                refs, pid = row_references(row), row.get("P ID", "").strip()
+                if row_decision(row)[0] != "exclude" or not refs:
+                    continue
+                if (exclusion_key(refs[0]) not in excluded_keys and reference_title_year(row.get("Reference", "")) not in excluded_keys
+                        and not (pid and pid in excluded_alias)):
+                    missing += 1
+    if missing:
+        found.append(f"{missing} exclusion(s) decided in the round files are not in the paper library: run `just library-record`")
+    errors.extend(found)
+    if found:
+        return f"{len(found)} disagreement(s) with the round files, listed below"
+    return f"{len(declared)} papers and {len([k for k in excluded_keys if '|' not in k])} exclusions, in step with the round files"
+
+
 if __name__ == "__main__":
-    commands = {"check": check, "views": views, "status": status, "export": export}
+    commands = {"check": check, "views": views, "status": status, "export": export,
+                "library-init": library_init, "library-record": library_record, "library-pdf": library_pdf,
+                "library-record-pdfs": library_record_pdfs, "library-exclude": library_exclude,
+                "library-import": library_import}
     if len(sys.argv) < 2 or sys.argv[1] not in commands:
         print(__doc__)
         sys.exit(2)

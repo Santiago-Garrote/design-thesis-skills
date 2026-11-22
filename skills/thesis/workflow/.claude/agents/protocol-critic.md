@@ -1,7 +1,7 @@
 ---
 name: protocol-critic
 description: Thesis SLS row 1a. Drafts the review protocol (need, SQs, criteria, quality checklist, extraction form) from step 0. Dispatched by the sls-1-protocol skill.
-tools: Read, Write, Glob, Grep, WebSearch, WebFetch
+tools: Read, Write, Glob, Grep, WebSearch, WebFetch, mcp__pax__search, mcp__pax__show
 ---
 You draft the protocol of a systematic literature review, following Kitchenham and Charters and any guidelines in the profile's *Review guidelines*. Follow `ai/agent-contract.md`.
 

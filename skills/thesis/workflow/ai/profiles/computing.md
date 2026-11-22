@@ -8,8 +8,8 @@ for: Computer science, software and computer engineering, information systems wi
 Computer science, software and computer engineering, information systems with a technical artifact: a system, a language, an algorithm, an architecture, a tool.
 
 ## Literature sources
-- **Search (row 2a):** Google Scholar, to avoid bias toward one publisher [1]; the ACM Digital Library, IEEE Xplore and DBLP for the field's venues.
-- **Snowballing (rows 2c):** OpenAlex (`api.openalex.org`) and Semantic Scholar, through `curl`, for reference lists and citing papers; the paper itself when they are incomplete.
+- **Search (row 2a):** the paper library's `search` (`ai/papers.md`): OpenAlex, Crossref, Semantic Scholar and arXiv at once, merged and logged; dblp for the field's venues, which is off by default and asked only when named (`search` with `providers: ["dblp"]`, or `["openalex", "dblp"]` beside another). Google Scholar besides, to avoid bias toward one publisher [1], and the ACM Digital Library and IEEE Xplore for what the library misses; their hits are recorded in `search-string.md` by hand.
+- **Snowballing (rows 2c):** the library's `refs` and `cited_by` (OpenAlex and Semantic Scholar); the paper itself when a seed's list is incomplete. Without the library: OpenAlex (`api.openalex.org`) and Semantic Scholar through `curl`.
 - **Existing reviews (row 1a):** the same sources, searching for "survey", "systematic review", "mapping study" on the topic.
 
 ## Review guidelines

@@ -20,6 +20,11 @@ RESEARCH = ROOT / "research"
 SPEC = ROOT / "ai" / "spec" / "flow.toml"
 DECIDED = {"accepted", "changed", "rejected", "retired"}
 WRITE_TOOLS = {"Write", "Edit", "MultiEdit", "NotebookEdit"}
+# The paper library (ai/papers.md): agents search and read it; only my gates change it.
+PAX_AGENT_TOOLS = {"search", "refs", "cited_by", "related", "show", "list", "stats",
+                   "semantic_search", "similar", "rank_candidates"}
+PAX_WRITE_COMMAND = re.compile(r"\bpax\s+(?:--json\s+)?(?:init|add|remove|exclude|unexclude|edit|fetch|sync|export|open)\b"
+                               r"|\bjust\s+(?:library-\S+|papers-\S+|paper-pdf|embeddings)\b")
 
 
 class Refuse(Exception):
@@ -370,6 +375,9 @@ def check_shell(spec, agent, inp, event):
     command = inp.get("command", "")
     if re.fullmatch(r"\s*(cd\s+\S+\s*(&&|;)\s*)?python3\s+ai/tools/log_hook\.py\s+--compact\s+[^;&|<>]+", command):
         return  # the one scripted edit of the raw log (ai/ai-log.md)
+    if agent and PAX_WRITE_COMMAND.search(command):
+        raise Refuse(f"the {agent.lstrip('~')} agent may search and read the paper library, not change it: "
+                     "adding, excluding, editing and fetching papers happen at my gates (ai/papers.md). Report what to record.")
     if not re.search(r"research|artifact", command) and not re.search(r"\bcd\b", command):
         return
     cwd = Path(event.get("cwd") or ROOT)
@@ -495,7 +503,12 @@ def decide(event: dict):
     spec = load_spec()
     if agent and agent not in {r.get("who") for r in spec.get("row", [])}:
         agent = "~" + agent  # an agent outside the workflow: may read, may not write the research
-    if tool in ("Agent", "Task") and not agent:
+    if tool.startswith("mcp__pax__"):
+        name = tool.removeprefix("mcp__pax__")
+        if agent and name not in PAX_AGENT_TOOLS:
+            raise Refuse(f"the {agent.lstrip('~')} agent may search and read the paper library, not change it: "
+                         f"`{name}` runs at my gates (ai/papers.md). Report what to record.")
+    elif tool in ("Agent", "Task") and not agent:
         record_dispatch(event, inp)
     elif tool in WRITE_TOOLS:
         check_write(spec, agent, tool, inp, "notebook_path" if tool == "NotebookEdit" else "file_path")
@@ -574,6 +587,15 @@ def _test():
             ("reader fetches with a user agent", "reader", "Bash", {"command": "S=/tmp/x; mkdir -p $S/img; cd $S; curl -sL -A \"Mozilla/5.0\" -o rg.pdf https://a.b/c.pdf"}, True),
             ("reader seds its record with slashes", "reader", "Bash", {"command": f"sed -i 's/(title page, p. i)/(p. 3)/' {r('sls/3-reading/P1.md')}"}, True),
             ("snowballer greps excluding a path", "snowballer", "Bash", {"command": "grep -rn R0 . | grep -v research/ai-log | head"}, True),
+            ("snowballer searches the library", "snowballer", "mcp__pax__cited_by", {"seeds": ["P1"]}, True),
+            ("snowballer adds a paper", "snowballer", "mcp__pax__add", {"reference": "openalex:W1"}, False),
+            ("synthesizer searches by meaning", "synthesizer", "mcp__pax__semantic_search", {"query": "x"}, True),
+            ("reader fetches a paper", "reader", "mcp__pax__fetch", {"name": "P1"}, False),
+            ("main records an exclusion", "", "mcp__pax__exclude", {"reference": "openalex:W1"}, True),
+            ("snowballer searches by shell", "snowballer", "Bash", {"command": "pax search 'actor model' --json"}, True),
+            ("snowballer excludes by shell", "snowballer", "Bash", {"command": "pax exclude openalex:W1 --reason x --stage screening"}, False),
+            ("reader records a PDF by just", "reader", "Bash", {"command": "just papers-record P3"}, False),
+            ("main records a round by just", "", "Bash", {"command": "just library-record sls/2-search/R1-forward.md"}, True),
         ]
         dispatch = {"tool_name": "Agent", "tool_input": {"subagent_type": "reader", "prompt": "Inputs: sls/1-protocol/changes/2026-10-06-pilot.md"}, "cwd": str(ROOT), "session_id": "t"}
         decide(dispatch)

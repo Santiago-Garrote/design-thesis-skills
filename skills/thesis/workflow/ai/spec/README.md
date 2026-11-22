@@ -22,6 +22,7 @@ The workflow as data, for the tools that enforce it: the guard hook now (`ai/too
 | Frozen files (`[[frozen]]`) are not edited once decided, unless their condition holds | `ai/kickstart.md`, `ai/flow-sls.md`, `ai/flow-dsrm.md` |
 | The raw AI log and existing decision files are never edited | `ai/ai-log.md` |
 | Research files are changed only with the file tools, never by shell commands, so every change passes these checks | this file |
+| An agent searches and reads the paper library (`pax` and its MCP tools) but never adds, excludes, edits, fetches or exports a paper, nor runs the `just` recipes that do | `ai/papers.md`, *The line* |
 
 ## Limits
 - The guard sees each tool call, not its effects: a program run from the shell could still write a file it does not name on its command line. The guard refuses the shell commands that visibly write research files; `just check` catches what remains (a decided status with no decision file, a removed ID) after every gate. The app runtime closes this fully: there, agents get no shell access to the research files at all.
