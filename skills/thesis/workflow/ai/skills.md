@@ -19,7 +19,7 @@ thesis                      setup, entry point → route through sls and dsrm; s
     └── dsrm-6-communicate
 ```
 
-- **`thesis`** sets up a new project (profile, git, AI policy), reads the entry point from step 0 or helps me choose it (`entry-points.md`), and calls `sls` and `dsrm` in the order that entry point needs. `/thesis status` reports where the thesis stands (`status.md`); `/thesis profile` builds a field profile (`profiles/README.md`); `/thesis upgrade` brings the workflow files up to the skill's version.
+- **`thesis`** sets up a new project (profile, git, AI policy), reads the entry point from step 0 or helps me choose it (`entry-points.md`), and calls `sls` and `dsrm` in the order that entry point needs. `/thesis status` reports where the thesis stands (`status.md`); `/thesis review` writes the complete review of it (`review.md`); `/thesis profile` builds a field profile (`profiles/README.md`); `/thesis upgrade` brings the workflow files up to the skill's version.
 - **`sls`** and **`dsrm`** run their steps in order, handle their loops, and stop at every gate.
 - **Step skills** run the rows of their step (`flow-sls.md`, `flow-dsrm.md`): they call the agents, then stop at the gate. Called directly, they work on the files that exist (e.g. `sls-3-reading P12` reads one paper).
 - **Skills are procedures, agents are workers.** Step skills dispatch agents (`agents.md`); agents only write their outputs.

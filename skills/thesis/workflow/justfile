@@ -20,6 +20,10 @@ views:
 audit-draw sq *count:
     @python3 ai/tools/research.py audit-draw {{ sq }} {{ count }}
 
+# Every fact the complete review is written from (ai/review.md)
+review-facts:
+    @python3 ai/tools/research.py review-facts
+
 # Where the thesis stands: last commit, work in progress, progress per step (ai/status.md)
 status:
     python3 ai/tools/research.py status

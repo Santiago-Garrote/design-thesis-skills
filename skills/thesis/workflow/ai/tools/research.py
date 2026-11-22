@@ -6,6 +6,7 @@ Spec: ai/checks.md, ai/status.md, ai/papers.md.
     python3 ai/tools/research.py views    # regenerates research/views/
     python3 ai/tools/research.py status   # where the thesis stands
     python3 ai/tools/research.py audit-draw SQ{n}   # the audit draw of a saturated question
+    python3 ai/tools/research.py review-facts       # every fact the complete review is written from
     python3 ai/tools/research.py library-init | library-record [R files] | library-pdf P{n}
                                  | library-record-pdfs [P{n}…] | library-exclude P{n} X{m} [reason] | library-import
 """
@@ -486,8 +487,8 @@ def check_papers(docs, errors):
             errors.append(f"{d.rel}: {d.id} has a reading record but no round file assigns it (sls/2-search/R*.md, P ID column)")
 
 
-def check(_args):
-    docs = produced_docs()
+def check_all(docs):
+    """Every rule of `just check`: (problems, the paper library's summary line)."""
     errors = []
     check_spec(errors)
     check_papers(docs, errors)
@@ -500,17 +501,22 @@ def check(_args):
     library = check_library(docs, errors)
     for name, newer in stale_sections(docs).items():
         errors.append(f"chapter section {name} is stale: changed since accepted: {', '.join(newer)}")
-
-    print(f"Checked {len(docs)} files.")
-    print(f"Stop rule: {stop_rule(docs)}.")
-    print(f"Questions: {need_summary(docs)}.")
-    print(f"Paper library: {library}.")
     need_gaps = [e for e in errors if re.search(r"sls/1-protocol/SQ\d+\.md: missing section '## (Kind|Unit|Enough when|Reading order)'"
                                                 r"|sls/3-reading/P\d+\.md: missing section '## Serves'", e)]
     if need_gaps:
         errors = [e for e in errors if e not in need_gaps]
         errors.append(f"{len(need_gaps)} sections are missing because this review started before each question stated what it needs "
                       "and each record which questions it serves: adopt it with `/sls-1-protocol need` (research/sls/1-protocol/step.md)")
+    return errors, library
+
+
+def check(_args):
+    docs = produced_docs()
+    errors, library = check_all(docs)
+    print(f"Checked {len(docs)} files.")
+    print(f"Stop rule: {stop_rule(docs)}.")
+    print(f"Questions: {need_summary(docs)}.")
+    print(f"Paper library: {library}.")
     if errors:
         print(f"\n{len(errors)} problem(s):")
         for e in errors:
@@ -778,7 +784,7 @@ def status(_args):
         files = [f for f in git("show", "--name-only", "--format=", "HEAD").split() if not f.startswith("research/ai-log/raw/")]
         print(f"  {len(files)} file(s): " + ", ".join(files[:8]) + (", …" if len(files) > 8 else ""))
 
-    pending = [l[3:] for l in git("status", "--porcelain", "--", "research", "artifact").splitlines()
+    pending = [l[3:] for l in git("status", "--porcelain", "--untracked-files=all", "--", "research", "artifact").splitlines()
                if "research/ai-log/raw/" not in l]
     print(f"\nIn progress (not committed): {len(pending)} file(s)")
     for f in pending[:15]:
@@ -796,6 +802,107 @@ def status(_args):
     print(f"\nProgress: {done} of 12 steps done. Current step: {current or 'all done'}.")
     waiting = [d for d in flow_docs(docs) if d.status in ("proposed", "provisional") and not REVIEW.search(d.rel)]
     print(f"Waiting for my decision: {len(waiting)} file(s).")
+    return 0
+
+
+# ---------- review (ai/review.md) ----------
+
+def review_facts(_args):
+    """`just review-facts`: every fact the complete review is written from, as markdown. Reads only."""
+    import json
+    docs = produced_docs()
+    settings = project_settings()
+    out = [f"# Review facts, {time.strftime('%Y-%m-%d')}", "",
+           f"Entry point: {entry_point() or 'not chosen yet'}. Profile: {settings.get('profile', 'not chosen yet')}. "
+           f"Title: {settings.get('title', 'untitled')}.", ""]
+
+    out += ["## Steps", ""]
+    for name, state, detail in steps(docs):
+        out.append(f"- {name}: {state}" + (f" ({detail})" if detail else ""))
+    first = git("log", "--reverse", "--format=%cs", "--", "research").split()
+    out += ["", f"Started {first[0] if first else 'not yet'}; {git('rev-list', '--count', 'HEAD').strip() or 0} commits; "
+            f"last: {git('log', '-1', '--format=%cs %s').strip() or 'none'}.", ""]
+
+    out += ["## History, by gate", ""]
+    for line in git("log", "--format=%cs %s", "--grep=^gate ", "--grep=^upgrade", "--grep=^step 0", "--grep=^research").splitlines()[::-1]:
+        out.append(f"- {line}")
+
+    out += ["", "## Decisions", ""]
+    decisions = decision_docs(docs)
+    by_row = {}
+    for d in decisions:
+        by_row.setdefault(d.meta.get("row", "?"), []).append(d)
+    for row in sorted(by_row, key=natural):
+        ds = by_row[row]
+        counts = {}
+        for d in ds:
+            counts[d.meta.get("decision", "?")] = counts.get(d.meta.get("decision", "?"), 0) + 1
+        out.append(f"### Row {row}: {len(ds)} decision(s) ({', '.join(f'{n} {k}' for k, n in sorted(counts.items()))})")
+        # Rows that shape the review are listed one by one, with my words; per-paper rows only when I changed something.
+        shaping = row in ("0", "1c", "2b", "2d", "4b", "5c", "6d", "7c", "fix") or not row[:1].isdigit()
+        for d in sorted(ds, key=lambda d: d.rel):
+            why = re.sub(r"\s+", " ", d.section("What I changed and why")).strip()
+            if shaping or (why and why.lower() not in ("nothing", "nothing.")):
+                out.append(f"- {d.rel.split('/')[-1][:10]} {d.meta.get('decision', '?')} {d.meta.get('target', '')}: {why[:400]}")
+        out.append("")
+
+    out += ["## Questions", ""]
+    cov = coverage(docs)
+    for d in sorted((d for d in docs if re.fullmatch(r"sls/1-protocol/SQ\d+\.md", d.rel)), key=lambda d: num(d.id)):
+        q = re.sub(r"\s+", " ", d.section("Question")).strip()
+        origin = re.sub(r"\s+", " ", d.section("Origin")).strip()
+        kind = re.sub(r"\s+", " ", d.section("Kind")).strip()[:80]
+        c = cov.get(d.id)
+        state = (f"{c['state']}{'' if c['decided'] else ' (proposed)'}; read {len(c['read'])}, new {sum(1 for _, n in c['read'] if n)}, "
+                 f"to read next {len(set(c['next']))}, deferred {len(set(c['deferred']))}") if c else "no coverage yet"
+        out.append(f"- {d.id} [{d.status}] ({origin}; {kind}): {q[:300]} — {state}")
+
+    out += ["", "## Papers", ""]
+    rows = [r for d in docs if ROUND.fullmatch(d.rel) for r in tables(d.section("Candidates"))]
+    decided = [row_decision(r) for r in rows]
+    crits = {}
+    for dec, crit in decided:
+        if dec:
+            crits[f"{dec} {crit}"] = crits.get(f"{dec} {crit}", 0) + 1
+    assigned = assigned_papers(docs)
+    records = {d.id: d for d in docs if re.fullmatch(r"sls/3-reading/P\d+\.md", d.rel)}
+    concepts = [d for d in docs if re.fullmatch(r"sls/4-synthesis/C\d+\.md", d.rel)]
+    out += [f"- Candidates screened: {len(rows)}; undecided: {sum(1 for d, _ in decided if not d)}.",
+            "- By decision and criterion: " + ", ".join(f"{k}: {n}" for k, n in sorted(crits.items(), key=lambda kv: -kv[1])) + ".",
+            f"- Papers let in (P IDs): {len(assigned)}; reading records: {len(records)} "
+            f"({by_status(list(records.values())) if records else 'none'}).",
+            f"- Concepts: {len(concepts)} ({by_status(concepts) if concepts else 'none'}).",
+            f"- {need_summary(docs)}.", f"- Stop rule: {stop_rule(docs)}."]
+
+    out += ["", "## Paper library", ""]
+    if LIBRARY.is_file():
+        try:
+            _, stats, _ = pax("stats")
+            out.append("```json\n" + json.dumps(stats, indent=1)[:3000] + "\n```" if stats else "- pax stats gave nothing.")
+        except FileNotFoundError as e:
+            out.append(f"- {e}")
+    else:
+        out.append("- Not set up.")
+
+    out += ["", "## Waiting for my decision", ""]
+    waiting = [d for d in flow_docs(docs) if d.status in ("proposed", "provisional") and not REVIEW.search(d.rel)]
+    out += [f"- {d.rel} ({d.status})" for d in sorted(waiting, key=lambda d: d.rel)] or ["- Nothing."]
+    pending = [l[3:] for l in git("status", "--porcelain", "--untracked-files=all", "--", "research", "artifact").splitlines() if "ai-log/raw/" not in l]
+    out += ["", f"Uncommitted files: {len(pending)}."]
+
+    out += ["", "## Problems `just check` reports", ""]
+    errors, _ = check_all(docs)
+    out += [f"- {e}" for e in errors] or ["- None."]
+
+    out += ["", "## Open flags in the reviews", ""]
+    flagged = []
+    for d in docs:
+        if REVIEW.search(d.rel):
+            n = len(re.findall(r"\b(differs|not found|source unavailable)\b", d.body, re.I))
+            if n:
+                flagged.append(f"- {d.rel}: {n} claim(s) marked differs, not found or source unavailable")
+    out += flagged or ["- None."]
+    print("\n".join(out))
     return 0
 
 
@@ -1261,6 +1368,7 @@ def check_library(docs, errors):
 
 if __name__ == "__main__":
     commands = {"check": check, "views": views, "status": status, "export": export, "audit-draw": audit,
+                "review-facts": review_facts,
                 "library-init": library_init, "library-record": library_record, "library-pdf": library_pdf,
                 "library-record-pdfs": library_record_pdfs, "library-exclude": library_exclude,
                 "library-import": library_import}

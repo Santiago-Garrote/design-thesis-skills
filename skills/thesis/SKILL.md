@@ -1,8 +1,8 @@
 ---
 name: thesis
-description: Run a design science thesis (a literature study, then design, demonstration and evaluation of an artifact) from its entry point, through the SLS and DSRM skills; or, with an argument, report where the thesis stands, build a field profile, upgrade the project's workflow files, or export the thesis document. In an empty project, set it up first.
+description: Run a design science thesis (a literature study, then design, demonstration and evaluation of an artifact) from its entry point, through the SLS and DSRM skills; or, with an argument, report where the thesis stands, write a complete review of it, build a field profile, upgrade the project's workflow files, or export the thesis document. In an empty project, set it up first.
 disable-model-invocation: true
-argument-hint: "[status | profile | upgrade | export]"
+argument-hint: "[status | review | profile | upgrade | export]"
 ---
 # Thesis
 
@@ -12,6 +12,9 @@ Sibling skills are read from this skill's base directory: `../<name>/SKILL.md`.
 
 ## With `status`
 Follow `ai/status.md`. Change nothing.
+
+## With `review`
+Follow `ai/review.md`: run `just review-facts`, read what it points to, and write the complete review to `research/review/{today}.md`. Change no other file. Commit it (`review the thesis`), then tell me in a few lines what it found that I should act on, and where the file is.
 
 ## With `profile`
 Build or change the project's profile, following `ai/profiles/README.md`, *Building one*.

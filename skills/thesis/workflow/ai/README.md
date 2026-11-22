@@ -28,6 +28,7 @@ How AI skills and agents run the steps of `research/sls/` and `research/dsrm/`. 
 | `ai-log.md` | How everything the AI does is recorded |
 | `checks.md` | What `just check` and `just views` do |
 | `status.md` | What `/thesis status` reports |
+| `review.md` | What `/thesis review` writes: the whole thesis, done, in progress and missing |
 | `export.md` | How the thesis becomes one document, and why the research files stay the source |
 | `papers.md` | The paper library: where the papers, their PDFs and the search log live, and who may change them |
 | `template/` | The template of every file the flow produces |
