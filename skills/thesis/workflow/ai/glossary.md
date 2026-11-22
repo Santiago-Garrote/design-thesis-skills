@@ -43,7 +43,7 @@ Plain meanings of the words the workflow uses. Skills give the meaning of a term
 | Serves | Which review questions a paper helps answer, and with what. Recorded for every candidate and every reading record: the link from each paper to each question. |
 | Coverage | For one question: the papers read for it and what each added, whether it is open, saturated or complete, what to read next and what is deferred. |
 | Deferred paper | An included paper not read in full because every question it serves already has what it needs. It stays in the review, listed and counted, and is read if a question reopens. |
-| Audit | A few deferred papers drawn at random and read, to test that a saturated question really had nothing more to learn. |
+| Audit | A few deferred papers drawn at random and read, to test that a saturated question really had nothing more to learn. The draw is made by code (`just audit-draw`), so it can be checked and not chosen. |
 
 ## Design science (DSRM)
 | Term | Meaning |

@@ -13,6 +13,7 @@ Runs after every gate. Fails if any of these is broken:
 - **Stale chapters:** an accepted chapter section whose outline or outline inputs changed after its decision file.
 - **Complete files:** every file except rejected and retired ones matches a template, has every `##` section of it (a source in parentheses after a heading, as in `## Type (Shaw)`, is ignored), and has no `{placeholder}` or `[ ]` left outside code blocks (`files.md`).
 - **Decisions:** every file with a decided status has a decision file targeting it, and every decision targets a file that exists (`ai-log.md`).
+- **Audit draws:** a saturated question, once accepted, records its audit draw, and the draw recomputes: the deferred papers with the lowest hash of question and P ID, so the same deferred papers always give the same draw and no seed is chosen (`just audit-draw SQ{n}`). Every drawn paper is read or next to read.
 - **Stop rule:** reports whether the last snowballing round added new papers (`flow-sls.md`).
 
 ## `just views`

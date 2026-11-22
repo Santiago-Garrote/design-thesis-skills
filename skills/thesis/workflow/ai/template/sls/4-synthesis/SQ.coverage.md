@@ -28,4 +28,4 @@ Papers with an accepted record that serve this question, in the order they were 
 {Included papers serving this question that are not needed while it is saturated or complete, each with one line on why; or "none".}
 
 ## Audit
-{When saturated: the deferred papers drawn at random for audit (how they were drawn, and the seed), and, once read, whether any added something new; if one did, the status is open again. Or "not saturated yet".}
+{When saturated: the line `just audit-draw SQ{n}` prints (`Draw: 3 of …; drawn …`), and, once the drawn papers are read, whether any added something new; if one did, the status is open again. Or "none deferred", or "not saturated yet".}

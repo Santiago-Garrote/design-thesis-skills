@@ -16,6 +16,10 @@ check:
 views:
     python3 ai/tools/research.py views
 
+# The audit draw of a saturated question, from its coverage file's Deferred section (ai/checks.md)
+audit-draw sq *count:
+    @python3 ai/tools/research.py audit-draw {{ sq }} {{ count }}
+
 # Where the thesis stands: last commit, work in progress, progress per step (ai/status.md)
 status:
     python3 ai/tools/research.py status

@@ -5,6 +5,7 @@ Spec: ai/checks.md, ai/status.md, ai/papers.md.
     python3 ai/tools/research.py check    # exits 1 if any rule is broken
     python3 ai/tools/research.py views    # regenerates research/views/
     python3 ai/tools/research.py status   # where the thesis stands
+    python3 ai/tools/research.py audit-draw SQ{n}   # the audit draw of a saturated question
     python3 ai/tools/research.py library-init | library-record [R files] | library-pdf P{n}
                                  | library-record-pdfs [P{n}…] | library-exclude P{n} X{m} [reason] | library-import
 """
@@ -369,6 +370,41 @@ def coverage(docs):
     return out
 
 
+AUDIT_COUNT = 3
+AUDIT_LINE = re.compile(r"Draw:\s*(\d+)\s+of\s+([P\d,\s]+?);\s*drawn\s+([P\d,\s]+?)\s*(?:\(|\.|$)", re.M)
+
+
+def audit_draw(sq: str, pool, count=AUDIT_COUNT):
+    """The audit draw of a saturated question: the deferred papers with the lowest hash of question and P ID.
+    The same pool always gives the same draw, and no seed is chosen, so a draw can be recomputed and cannot be rerolled."""
+    import hashlib
+    rank = lambda pid: hashlib.sha256(f"{sq}:{pid}".encode()).hexdigest()
+    return sorted(sorted(set(pool), key=rank)[:count], key=num)
+
+
+def audit_line(sq: str, pool, count=AUDIT_COUNT) -> str:
+    pool = sorted(set(pool), key=num)
+    return f"Draw: {min(count, len(pool))} of {', '.join(pool)}; drawn {', '.join(audit_draw(sq, pool, count))} (`just audit-draw {sq}`)."
+
+
+def audit(args):
+    """`just audit-draw SQ{n}`: the audit line for a saturated question, from the Deferred section of its coverage file."""
+    if not args or not re.fullmatch(r"SQ\d+", args[0]):
+        print("usage: research.py audit-draw SQ{n} [count]")
+        return 2
+    sq, count = args[0], int(args[1]) if len(args) > 1 else AUDIT_COUNT
+    c = coverage(produced_docs()).get(sq)
+    if c is None:
+        print(f"No coverage file for {sq} (sls/4-synthesis/{sq}.coverage.md).")
+        return 1
+    if not c["deferred"]:
+        print(f"{sq} has no deferred papers: nothing to draw. Write \"none deferred\" in its Audit section.")
+        return 1
+    print(audit_line(sq, c["deferred"], count))
+    print("Paste it in the Audit section, and move the drawn papers from Deferred to To read next.")
+    return 0
+
+
 def serves_by_paper(docs):
     """P ID -> SQs it serves: from its reading record, else from its row in the round files."""
     out = {}
@@ -412,6 +448,25 @@ def check_coverage(docs, errors):
         for p in [p for p, _ in c["read"]] + c["next"] + c["deferred"]:
             if p and p not in assigned:
                 errors.append(f"{rel}: names {p}, which no round file assigns")
+        check_audit(sq, c, errors)
+
+
+def check_audit(sq, c, errors):
+    """A saturated question's audit draw is recorded, recomputes to the same papers, and every drawn paper is read or next."""
+    rel, m = c["doc"].rel, AUDIT_LINE.search(c["audit"])
+    if m is None:
+        if c["state"] == "saturated" and c["decided"] and (c["deferred"] or not re.search(r"none deferred", c["audit"], re.I)):
+            errors.append(f"{rel}: saturated, but its Audit section records no draw: run `just audit-draw {sq}` (ai/checks.md)")
+        return
+    count, pool, drawn = int(m.group(1)), re.findall(r"P\d+", m.group(2)), re.findall(r"P\d+", m.group(3))
+    expected = audit_draw(sq, pool, count)
+    if sorted(drawn, key=num) != expected:
+        errors.append(f"{rel}: the audit draw names {', '.join(drawn)}, but drawing {count} of its papers gives "
+                      f"{', '.join(expected)}: the draw is not the one `just audit-draw {sq}` makes")
+    read_or_next = {p for p, _ in c["read"]} | set(c["next"])
+    for p in drawn:
+        if p not in read_or_next:
+            errors.append(f"{rel}: {p} was drawn for audit but is neither read nor in To read next")
 
 
 def check_papers(docs, errors):
@@ -1205,7 +1260,7 @@ def check_library(docs, errors):
 
 
 if __name__ == "__main__":
-    commands = {"check": check, "views": views, "status": status, "export": export,
+    commands = {"check": check, "views": views, "status": status, "export": export, "audit-draw": audit,
                 "library-init": library_init, "library-record": library_record, "library-pdf": library_pdf,
                 "library-record-pdfs": library_record_pdfs, "library-exclude": library_exclude,
                 "library-import": library_import}
