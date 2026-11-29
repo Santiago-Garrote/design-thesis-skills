@@ -49,6 +49,7 @@ The skills update in place. Each thesis project keeps its own copy of the workfl
 - `setup.sh`: sets up or upgrades a thesis project. It lays `workflow/` and `runtime/` over the project with the paths they have here, so a project holds one tree, and records the method's version (`VERSION`) in `ai/workflow-version`.
 - `skills/thesis/`: the entry skill; `skills/sls*/`, `skills/dsrm*/`: one skill per part and per step. They run the method in Claude Code.
 - `VERSION`, `CHANGELOG.md`: the method's version, and what each version changed.
+- `justfile`, `just/`, `flake.nix`: the checks of this repository, which CI runs (`nix develop --command just ci`): shellcheck, ruff, a project set up with `setup.sh` running its own tests and checks, and the thesis environment evaluating.
 
 Uninstall with `./install.sh --uninstall`.
 
