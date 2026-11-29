@@ -35,7 +35,7 @@ class Refuse(Exception):
 
 def pattern_regex(pattern: str) -> str:
     """A spec path pattern as a regex: {n} {k} numbers, other {names} one path part, * and ** globs."""
-    out, i = "", 0
+    out = ""
     for token in re.findall(r"\*\*|\*|\{today\}|\{[a-z]+\}|[^*{]+|\{", pattern):
         if token == "**":
             out += ".*"
