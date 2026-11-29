@@ -11,3 +11,7 @@ default:
 
 # Every check: what CI runs
 ci: shell::check python::check project::check environment::check
+
+# What the pre-commit hook runs (.githooks/pre-commit): every check but the environment one, which may download
+# the pax releases runtime/flake.nix pins.
+pre-commit: shell::check python::check project::check

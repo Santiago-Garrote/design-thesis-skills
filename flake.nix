@@ -23,6 +23,10 @@
             shellcheck # just/shell.just
             ruff # just/python.just
           ];
+          # The repository's git hooks (.githooks/), wired in whenever the shell loads.
+          shellHook = ''
+            git config core.hooksPath .githooks
+          '';
         };
       }
     );
