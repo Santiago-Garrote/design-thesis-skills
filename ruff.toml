@@ -1,0 +1,4 @@
+# Pyflakes only: unused names, undefined names, broken imports. The tools' compact style (one-line statements,
+# short loop names) is theirs to keep.
+[lint]
+select = ["F"]
