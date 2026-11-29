@@ -1,0 +1,125 @@
+# Thesis task runner. The workflow's recipes; this thesis's own recipes go in project.just, which upgrades never touch.
+import? 'project.just'
+
+# Default recipe (runs if you just type 'just')
+default: help
+
+# Display help
+help:
+    @just --list
+
+# Check the research files against the workflow rules (ai/checks.md)
+check:
+    python3 ai/tools/research.py check
+
+# Regenerate research/views/ from the research files (ai/checks.md)
+views:
+    python3 ai/tools/research.py views
+
+# The audit draw of a saturated question, from its coverage file's Deferred section (ai/checks.md)
+audit-draw sq *count:
+    @python3 ai/tools/research.py audit-draw {{ sq }} {{ count }}
+
+# Every fact the complete review is written from (ai/review.md)
+review-facts:
+    @python3 ai/tools/research.py review-facts
+
+# Where the thesis stands: last commit, work in progress, progress per step (ai/status.md)
+status:
+    python3 ai/tools/research.py status
+
+# Set up the paper library in research/ (ai/papers.md)
+library-init:
+    python3 ai/tools/research.py library-init
+
+# A review started before the library: set it up and record every round's decisions and PDFs (ai/papers.md)
+library-import:
+    python3 ai/tools/research.py library-import
+
+# Record the decisions of round files in the library (all rounds when none is named): gates 2b and 2d
+library-record *files:
+    python3 ai/tools/research.py library-record {{ files }}
+
+# Add the PDFs in research/papers/ the library has no artifact for, and back them up: gate 3c
+library-record-pdfs *pids:
+    python3 ai/tools/research.py library-record-pdfs {{ pids }}
+
+# Move a paper the full text excludes to the library's exclusions, keeping its P ID: gate 3c
+library-exclude pid criterion *reason:
+    python3 ai/tools/research.py library-exclude {{ pid }} {{ criterion }} {{ reason }}
+
+# The path of a paper's PDF, fetched first if needed
+paper-pdf pid:
+    @python3 ai/tools/research.py library-pdf {{ pid }}
+
+# Fetch every paper's PDF, restoring the ones added from a file from research/.pdfs/ (or the directory given)
+papers-sync dir="research/.pdfs":
+    pax --progress sync --from {{ dir }}
+
+# The review's PRISMA 2020 counts, per round (ai/papers.md)
+papers-stats:
+    pax stats --by-label
+
+# Back up the PDFs added from a file to the "papers" release of this thesis's private GitHub repository
+papers-push:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    gh repo view >/dev/null 2>&1 || { echo "No GitHub repository linked (or gh not logged in): the backup stays in research/.pdfs/ on this computer. Copy it off this machine."; exit 0; }
+    if [ "$(gh repo view --json visibility -q .visibility)" != "PRIVATE" ]; then echo "The GitHub repository is not private: publishing the PDFs there would publish paywalled papers. Copy research/.pdfs/ somewhere private instead."; exit 1; fi
+    pax --progress export pdfs
+    shopt -s nullglob
+    files=(research/.pdfs/*.pdf research/.pdfs/manifest.json)
+    if [ ${#files[@]} -le 1 ]; then echo "No PDF added from a file: nothing to back up (the others download again)."; exit 0; fi
+    gh release view papers >/dev/null 2>&1 || gh release create papers --title "Papers" --notes "Backup of the PDFs the paper library cannot download again (pax export pdfs)."
+    gh release upload papers "${files[@]}" --clobber
+    echo "Uploaded $(( ${#files[@]} - 1 )) PDF(s) and their manifest to the papers release."
+
+# Restore the backup from the "papers" release into research/.pdfs/, then fetch every paper
+papers-pull:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    gh repo view >/dev/null 2>&1 || { echo "No GitHub repository linked (or gh not logged in)."; exit 0; }
+    if gh release view papers >/dev/null 2>&1; then
+      mkdir -p research/.pdfs
+      gh release download papers --dir research/.pdfs --clobber
+    else
+      echo "No papers release yet."
+    fi
+    pax --progress sync --from research/.pdfs
+
+# Start the local embedding server and load its model, for the library's index (ai/papers.md, *Embeddings*)
+embeddings:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    up() { curl -sf http://localhost:11434/api/tags >/dev/null; }
+    if ! up; then
+      mkdir -p build
+      nohup ollama serve > build/ollama.log 2>&1 &
+      for _ in $(seq 30); do up && break; sleep 1; done
+    fi
+    up || { echo "Ollama did not start: see build/ollama.log."; exit 1; }
+    if ollama list | grep -q '^nomic-embed-text'; then
+      echo "Embedding model already loaded."
+    elif [ -n "${PAX_EMBED_MODELFILE:-}" ]; then
+      ollama create nomic-embed-text -f "$PAX_EMBED_MODELFILE"
+    else
+      ollama pull nomic-embed-text
+    fi
+    echo "Embeddings ready: Ollama on localhost:11434 with nomic-embed-text."
+
+# Git commit with message
+commit message:
+    git add -A
+    git commit -m "{{ message }}"
+
+# Assemble the accepted final sections into build/thesis.docx and build/thesis.pdf (ai/export.md)
+export:
+    python3 ai/tools/research.py export
+
+# Run the guard hook's built-in tests (ai/spec/README.md)
+guard-test:
+    python3 ai/tools/guard.py --test
+
+# Run the decision form's built-in tests (ai/gate.md, step 2)
+ask-test:
+    python3 ai/tools/decide_mcp.py --test
