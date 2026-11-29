@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Git exports GIT_DIR (and GIT_INDEX_FILE in pre-commit) to hooks. The project check runs git in a scratch
+# project (setup.sh starts its history), which would otherwise act on this repository instead.
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_COMMON_DIR
+
+# Facade: the checks live behind `just` (justfile), so this hook and CI stay in sync.
+exec nix develop --command just pre-commit
