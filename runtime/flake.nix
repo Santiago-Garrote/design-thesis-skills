@@ -6,8 +6,8 @@
     flake-utils.url = "github:numtide/flake-utils";
     # The paper library (ai/papers.md): `pax` finds, declares and fetches the papers; `pax-mcp` gives the
     # agents the same library, plus the embedding index. Pinned to release tags, like the papers themselves.
-    pax-core.url = "github:pax-project/pax-core/v3.4.0";
-    pax-ai.url = "github:pax-project/pax-ai/v0.2.0";
+    pax-core.url = "github:pax-project/pax-core/v3.5.0";
+    pax-ai.url = "github:pax-project/pax-ai/v0.3.0";
   };
 
   outputs =

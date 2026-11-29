@@ -54,7 +54,7 @@ paper-pdf pid:
 
 # Fetch every paper's PDF, restoring the ones added from a file from research/.pdfs/ (or the directory given)
 papers-sync dir="research/.pdfs":
-    pax sync --from {{ dir }}
+    pax --progress sync --from {{ dir }}
 
 # The review's PRISMA 2020 counts, per round (ai/papers.md)
 papers-stats:
@@ -66,7 +66,7 @@ papers-push:
     set -euo pipefail
     gh repo view >/dev/null 2>&1 || { echo "No GitHub repository linked (or gh not logged in): the backup stays in research/.pdfs/ on this computer. Copy it off this machine."; exit 0; }
     if [ "$(gh repo view --json visibility -q .visibility)" != "PRIVATE" ]; then echo "The GitHub repository is not private: publishing the PDFs there would publish paywalled papers. Copy research/.pdfs/ somewhere private instead."; exit 1; fi
-    pax export pdfs
+    pax --progress export pdfs
     shopt -s nullglob
     files=(research/.pdfs/*.pdf research/.pdfs/manifest.json)
     if [ ${#files[@]} -le 1 ]; then echo "No PDF added from a file: nothing to back up (the others download again)."; exit 0; fi
@@ -85,7 +85,7 @@ papers-pull:
     else
       echo "No papers release yet."
     fi
-    pax sync --from research/.pdfs
+    pax --progress sync --from research/.pdfs
 
 # Start the local embedding server and load its model, for the library's index (ai/papers.md, *Embeddings*)
 embeddings:

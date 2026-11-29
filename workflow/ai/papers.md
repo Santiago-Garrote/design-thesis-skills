@@ -44,7 +44,7 @@ Every search and lookup is labelled with the round it belongs to: `R0`, `R{k}-ba
 ## Embeddings
 The index splits each paper's full text into passages (OCR for scanned PDFs) and embeds them with a local model, so the library can be searched by meaning. It runs on this computer: nothing is sent to a web service.
 - **Start it:** `just embeddings` starts Ollama and loads the model (from the environment, no download). Ollama must be running for `index` and for `semantic_search`'s query; `similar` only reads the index.
-- **Build it:** the `index` tool, after each gate 3c. It is incremental: only new or changed papers are embedded.
+- **Build it:** the `index` tool, after each gate 3c. It is incremental: only new or changed papers are embedded. One call covers the whole library and reports its progress while it runs (each paper, each OCR page, the passages embedded), so it is called once and waited for, never started again alongside itself. Each paper is saved as soon as it is embedded: if a call stops anyway, calling it again picks up where it left off.
 - **What it is for:** finding where to look. A passage it returns is a lead, never evidence: a claim cites a record (`P{n}.md`) and its page. A passage that shows a record missed something is reported, so I decide whether the paper is read again.
 
 ## Reporting
@@ -62,5 +62,5 @@ The index splits each paper's full text into passages (OCR for scanned PDFs) and
 ## Known limits
 - dblp is asked only when named (`providers: ["dblp"]` in `search`), and sometimes answers automated clients with a bot check; OpenAlex covers the same venues.
 - pax keys an exclusion by the DOI it resolves a reference to; `just check` also matches exclusions by title and year, so a row excluded by its OpenAlex record is found.
-- Indexing runs on the CPU: a first `index` over a few hundred papers takes tens of minutes. Later ones embed only the new papers.
+- Indexing runs on the CPU: a first `index` over a few hundred papers takes tens of minutes, reporting each paper as it goes. Later ones embed only the new papers.
 - Semantic Scholar withholds some papers' references at the publisher's request; the seed is then marked incomplete, and the reference list is read from the paper itself (`snowballer`).

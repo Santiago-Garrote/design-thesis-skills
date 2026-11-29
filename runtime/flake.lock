@@ -188,16 +188,16 @@
         "nixpkgs": "nixpkgs_3"
       },
       "locked": {
-        "lastModified": 1795360916,
-        "narHash": "sha256-IK4KTcUZpoY9s5Is2aJyH4Gb0cJ/eiTJIRfQmgQXOFQ=",
+        "lastModified": 1795923814,
+        "narHash": "sha256-zsb1ZFuPE5y/zCtb8MudvEZCewNzPSGmMhJAXrTaqL8=",
         "owner": "pax-project",
         "repo": "pax-ai",
-        "rev": "83bd7d35dfc7146485be551d0753d7b605a50df4",
+        "rev": "48154531eb108a67e579d31ed07f0cc5df5ba3b0",
         "type": "github"
       },
       "original": {
         "owner": "pax-project",
-        "ref": "v0.2.0",
+        "ref": "v0.3.0",
         "repo": "pax-ai",
         "type": "github"
       }
@@ -208,16 +208,16 @@
         "nixpkgs": "nixpkgs_5"
       },
       "locked": {
-        "lastModified": 1795362242,
-        "narHash": "sha256-A+vf2zc3yxD7e98oE8nCvAbwaoluOWk0xItJoHQWJU0=",
+        "lastModified": 1795914174,
+        "narHash": "sha256-QeKpCNOZkAsp89yk/zNpxoIpatJbHWo2WiT34L6WSqA=",
         "owner": "pax-project",
         "repo": "pax-core",
-        "rev": "6a5e94cc2e94455b87d2fe0701c612002c63cddf",
+        "rev": "71e1b7ba9d40f116b5639e74e37b2cac9b319137",
         "type": "github"
       },
       "original": {
         "owner": "pax-project",
-        "ref": "v3.4.0",
+        "ref": "v3.5.0",
         "repo": "pax-core",
         "type": "github"
       }
